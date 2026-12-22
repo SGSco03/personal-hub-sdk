@@ -54,6 +54,15 @@
     {
       "call": "link.parse",
       "args": {
+        "text": "hub://app?u=%zz&c=1&f=1f2de8e7880ad41962ba6a506ff1ec7f3dc14d748efd8bc5f4977060e9eb1393"
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "call": "link.parse",
+      "args": {
         "text": "hub://app?u=https://100.64.0.10:8443&f=1f2de8e7880ad41962ba6a506ff1ec7f3dc14d748efd8bc5f4977060e9eb1393"
       },
       "expect": {

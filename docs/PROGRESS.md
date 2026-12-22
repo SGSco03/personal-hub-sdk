@@ -6,13 +6,14 @@ as the work it describes.
 ## Now
 
 - **Branch:** `main` (no work branch).
-- **In progress:** nothing. 1.0.0 is on `main` (`f22989a`, CI green).
+- **In progress:** nothing. 1.0.1 is on `main`.
 - **Next step:** milestone 6, the apps, each in its own repository. Here, only fixes that a migration
   turns up (with a conformance case, in both clients).
 - **Blocked on the user:**
-  - The tag `v1.0.0` and its release: this session can't push tags or create releases. On `main`:
-    `git tag -a v1.0.0 f22989a -m "Personal Hub SDK 1.0.0" && git push origin v1.0.0`, then
-    `gh release create v1.0.0 --title 1.0.0 --notes-from-tag` (or GitHub → Releases → Draft a new release).
+  - The tags and their releases (this session can't push tags or create releases): `v1.0.0` on
+    `f22989a` and `v1.0.1` on the 1.0.1 commit (`git log --oneline --grep 1.0.1`). For each:
+    `git tag -a vX.Y.Z <commit> -m "Personal Hub SDK X.Y.Z" && git push origin vX.Y.Z`, then
+    `gh release create vX.Y.Z --title X.Y.Z --notes-from-tag`. Apps pin the commits already; the tags name them.
   - Deleting the branch `dev/v1` (`git push origin --delete dev/v1`): this session can't delete branches.
 
 ## Milestones
@@ -37,6 +38,7 @@ as the work it describes.
 
 Newest first: date · what changed · commit · CI.
 
+- 2026-12-22 · 1.0.1: Kotlin `HubLink.parse` returns null for a broken escape (`%zz`) instead of throwing; conformance step (found migrating Books Center) · `main` · pending
 - 2026-12-22 · 1.0.0 on `main` (squash of `dev/v1`) · `f22989a` · green
 - 2026-12-22 · 1.0.0: `protocol` in `AppSummary` (spec, both clients, a conformance step) · `dev/v1` · green
 - 2026-12-22 · OkHttp transport and pinning tested with a local HTTPS server (68 Kotlin tests) · `0b8cb7f` · green

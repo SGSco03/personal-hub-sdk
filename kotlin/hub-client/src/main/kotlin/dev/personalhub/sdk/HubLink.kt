@@ -24,8 +24,10 @@ data class HubLink(
             val params = LinkedHashMap<String, String>()
             for (p in t.substringAfter('?').split('&')) {
                 if (p.isEmpty()) continue
-                val k = URLDecoder.decode(p.substringBefore('='), "UTF-8")
-                if (k !in params) params[k] = URLDecoder.decode(p.substringAfter('=', ""), "UTF-8")
+                // A broken escape (`%zz`) makes the link unreadable, not an exception.
+                val k = runCatching { URLDecoder.decode(p.substringBefore('='), "UTF-8") }.getOrNull() ?: return null
+                val v = runCatching { URLDecoder.decode(p.substringAfter('=', ""), "UTF-8") }.getOrNull() ?: return null
+                if (k !in params) params[k] = v
             }
             val code = params["c"]?.filterNot { it.isWhitespace() }?.takeIf { it.isNotEmpty() } ?: return null
             val fp = params["f"]?.filterNot { it == ':' || it.isWhitespace() }?.lowercase() ?: return null
