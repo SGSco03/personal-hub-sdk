@@ -171,7 +171,7 @@
           "response": {
             "status": 403,
             "body": {
-              "error": "Código incorrecto",
+              "error": "Wrong code",
               "code": "bad_code"
             }
           }

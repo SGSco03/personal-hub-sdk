@@ -103,7 +103,7 @@ signed. Test fixtures use certificates, tokens and addresses made up for the tes
 If a secret ever reached the repository (for example a real Hub's token or CA key pasted into a test):
 
 1. **Rotate it.** A Hub app token: revoke that device in the Hub (Apps) and connect it again. The Hub's
-   CA: generate a new one in the Hub (Servidor → Certificado) and pair the apps again.
+   CA: generate a new one in the Hub (Server → Certificate) and pair the apps again.
 2. **Remove it from history** with [`git filter-repo`](https://github.com/newren/git-filter-repo) and
    `git push --force` (the only case where `main`'s history is rewritten), delete every branch and tag
    that still has it, and check that no remote ref keeps it.

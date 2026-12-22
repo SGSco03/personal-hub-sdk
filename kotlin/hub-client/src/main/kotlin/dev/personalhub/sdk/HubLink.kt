@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 import java.net.URI
 import java.net.URLDecoder
 
-/** The pieces of a `hub://app?u=…&c=…&f=…` link (Hub → Apps → Conectar una app), spec/APPS.md §2.1. */
+/** The pieces of a `hub://app?u=…&c=…&f=…` link (Hub → Apps → Connect app), spec/APPS.md §2.1. */
 @Serializable
 data class HubLink(
     /** `https://<tailscale-ip>:<port>`, without a trailing slash. */

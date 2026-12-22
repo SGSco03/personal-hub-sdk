@@ -35,6 +35,7 @@ as the work it describes.
 
 Newest first: date · what changed · commit · CI.
 
+- 2026-12-22 · The Hub's screen names in English (Hub 2.22), and the conformance cases' example messages and paths in English · — · —
 - 2026-12-22 · Tags and releases `v1.0.0`, `v1.0.1`, `v1.1.0` (release.yml, run by hand) · `f22989a` `f628017` `eee9dda` · —
 - 2026-12-22 · `release.yml`: tags and releases each version when version.properties changes on main · `main` · —
 - 2026-12-22 · 1.1.0: `events()` takes `maxBackoffMs` (Books Center waits up to 5 minutes offline, for the battery) · `eee9dda` · green

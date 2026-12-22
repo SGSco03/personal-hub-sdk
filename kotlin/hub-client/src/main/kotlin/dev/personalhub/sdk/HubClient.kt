@@ -216,7 +216,7 @@ class Relays internal constructor(private val s: Session) {
 @Serializable
 data class PublishResult(val uploaded: Boolean, val sent: String)
 
-/** The app's weekly summary in the Hub's Actividad section (spec/APPS.md §13). */
+/** The app's weekly summary in the Hub's Activity section (spec/APPS.md §13). */
 class Activity internal constructor(private val files: Files) {
     /**
      * Uploads `activity.json` only if [text] differs from [lastSent] (what the last call returned).
@@ -229,7 +229,7 @@ class Activity internal constructor(private val files: Files) {
     }
 
     companion object {
-        /** The file the Hub shows in Actividad. */
+        /** The file the Hub shows in Activity. */
         const val FILE = "activity.json"
     }
 }

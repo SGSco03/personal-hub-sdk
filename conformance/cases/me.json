@@ -106,7 +106,7 @@
           "response": {
             "status": 401,
             "body": {
-              "error": "App no autorizada",
+              "error": "App not authorised",
               "code": "unauthorized"
             }
           }
@@ -131,7 +131,7 @@
           "response": {
             "status": 500,
             "body": {
-              "error": "Error interno",
+              "error": "Internal error",
               "code": "internal"
             }
           }

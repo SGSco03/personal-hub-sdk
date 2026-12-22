@@ -122,7 +122,7 @@
           "response": {
             "status": 404,
             "body": {
-              "error": "Archivo no encontrado",
+              "error": "File not found",
               "code": "not_found"
             }
           }
@@ -266,7 +266,7 @@
           "response": {
             "status": 412,
             "body": {
-              "error": "El archivo cambió en el servidor",
+              "error": "The file changed on the server (another device modified it)",
               "code": "conflict",
               "current": {
                 "name": "config.json",
@@ -306,7 +306,7 @@
           "response": {
             "status": 507,
             "body": {
-              "error": "La app llegó a su tope de espacio",
+              "error": "The app reached its space cap",
               "code": "quota"
             }
           }
@@ -357,7 +357,7 @@
           "response": {
             "status": 404,
             "body": {
-              "error": "Archivo no encontrado",
+              "error": "File not found",
               "code": "not_found"
             }
           }

@@ -121,7 +121,7 @@
           "response": {
             "status": 403,
             "body": {
-              "error": "Espera aprobación",
+              "error": "The relay \"mangaupdates\" is waiting for your approval in Apps",
               "code": "relay_pending"
             }
           }
@@ -236,7 +236,7 @@
               "x-relay-cache": "miss"
             },
             "body": {
-              "error": "Pausa",
+              "error": "Paused",
               "code": "upstream_paused"
             }
           }
@@ -266,7 +266,7 @@
           "response": {
             "status": 502,
             "body": {
-              "error": "No se pudo llegar",
+              "error": "Couldn't reach it",
               "code": "upstream_unreachable"
             }
           }

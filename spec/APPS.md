@@ -33,7 +33,7 @@ For big things the app **reads** rather than syncs, such as books, PDFs, comics 
 ## 2. Connecting an app (pairing)
 
 ### 2.1 What the user does
-1. In the Hub (web panel → **Apps**, or the Hub's phone app → **More → Apps**), tap **Conectar app**.
+1. In the Hub (web panel → **Apps**, or the Hub's phone app → **More → Apps**), tap **Connect app**.
 2. The Hub shows a 6-digit code, a QR code and a **connection link** that is valid for 10 minutes and single use:
    ```
    hub://app?u=https%3A%2F%2F100.88.14.7%3A8443&c=731904&f=4fa19c227be0…(64 hex chars)
@@ -169,7 +169,7 @@ Responses:
 - `200`: the file was updated (`rev` + 1). **If the content is byte-identical to the current version, no new revision is created and you get the current `rev` back.** That makes it safe to upload on every change.
 - `412`: the precondition failed. Nothing was written. The body tells you what the server has now:
   ```json
-  { "error": "El archivo cambió en el servidor (otro dispositivo lo modificó)", "code": "conflict",
+  { "error": "The file changed on the server (another device modified it)", "code": "conflict",
     "current": { "name": "config.json", "rev": 4, "size": 2301, "sha256": "…", "updatedAt": 1764800300000, "updatedBy": "Phone", "versions": 4 } }
   ```
   `current` is `null` if the file doesn't exist.
@@ -581,10 +581,10 @@ The canonical Kotlin definitions are in `shared/src/main/kotlin/dev/personalhub/
 - **Network path:** traffic goes over Tailscale and HTTPS, with the CA pinned by the app. The server certificate only covers the Hub's Tailscale (and future WireGuard) IPs, so always use the `u` address from the link.
 - **Storage:** data is stored on the Hub phone, in the Hub app's private storage. It is included in the Hub's full backup (files with all their versions, records and the library), and the backup can be restored on the same phone or on a new one (see "Moving the Hub" below).
 - **Optional end-to-end encryption:** the server never inspects file contents. For extra secrecy, encrypt before uploading, for example with AES-GCM and a key derived from a passphrase. The Hub then only stores ciphertext. Records must stay JSON, but `data` can be `{"enc": "<base64>"}`.
-- **Revoking access:** do it in the Hub (Apps → app → device → **Desconectar**). It takes effect at once, and that device's live connection is closed.
+- **Revoking access:** do it in the Hub (Apps → app → device → **Disconnect**). It takes effect at once, and that device's live connection is closed.
 - **Moving the Hub (full backup and restore, v2.14):** a restore keeps every record with the same `rev` and every file with its versions, so cursors and `baseRev` stay valid.
   - Restored on the **same** Hub (same CA): every app keeps working, nothing to do.
-  - Restored on **another** phone: the Hub has a new CA and a new address, so each device has to pair again (the user taps *Conectar app*). Pairing again with the same `appId` lands in the same space with all its data: just pull (`since=0` or your old cursor; both work) and push your pending changes. Treat a TLS failure against the pinned CA like a `401`: show "Reconnect to Hub" and keep the local data.
+  - Restored on **another** phone: the Hub has a new CA and a new address, so each device has to pair again (the user taps *Connect app*). Pairing again with the same `appId` lands in the same space with all its data: just pull (`since=0` or your old cursor; both work) and push your pending changes. Treat a TLS failure against the pinned CA like a `401`: show "Reconnect to Hub" and keep the local data.
 
 ---
 
@@ -611,7 +611,7 @@ Response: the relay with its `status`: `pending`, `approved` or `denied`.
 - `baseUrl`: `https://` plus a public domain name, with no path (`https://api.example.com`). No IP addresses, no `localhost`, `.local`, `.lan`, `.internal`, `.ts.net`…
 - `routes`: 1 to 20. `GET` or `POST`, and a path whose segments are fixed (`A–Z a–z 0–9 . _ ~ -`) or a whole-segment parameter (`{id}`). A parameter matches one segment of the same characters (no `/`, `%`, `.` or `..`).
 - `minIntervalMs`: at least 500 (default 1000). `cacheSeconds`: 0 to 86 400 (default 1800).
-- When an app asks, the Hub's devices get a notification ("Mant quiere consultar api.mangaupdates.com") and the request shows up at the top of **Apps** in the panel and the phone app, with the routes and limits. The user can switch an approved relay off later, or delete it.
+- When an app asks, the Hub's devices get a notification ("Mant wants to query api.mangaupdates.com") and the request shows up at the top of **Apps** in the panel and the phone app, with the routes and limits. The user can switch an approved relay off later, or delete it.
 - `GET /relays` lists the app's relays with their status.
 
 ### 11.2 Use it
@@ -652,16 +652,16 @@ The library is for files that live **only on the server** and that the app opens
 | | Files (section 4) | Library |
 |---|---|---|
 | Versions | Last N, restorable | None: replacing overwrites |
-| Names | Flat, `[A-Za-z0-9._-]` | Folders and any name: `Novelas/Tomo 1 (2024).epub` |
+| Names | Flat, `[A-Za-z0-9._-]` | Folders and any name: `Novels/Volume 1 (2024).epub` |
 | Reading | Whole file | Whole, **in parts** (`Range`), or entry by entry inside an EPUB/CBZ |
 | Content type | `application/octet-stream` (except `.json`, `.txt`) | By extension: `application/pdf`, `application/epub+zip`, `audio/mp4`… |
 | Space | The app's quota | Its own quota, set by the user |
 
 ### 12.1 Space
 
-The user sets the library space per app in the Hub (**Apps → the app → Límites → Biblioteca**). It defaults to 1 GB, and **0 turns the library off**. Uploads then fail with `403 library_disabled`, but what is already stored can still be read. `GET /me` returns `libraryQuotaBytes`, `libraryUsedBytes` and `libraryCount`, so the app can show free space and ask the user for more.
+The user sets the library space per app in the Hub (**Apps → the app → Limits → Library**). It defaults to 1 GB, and **0 turns the library off**. Uploads then fail with `403 library_disabled`, but what is already stored can still be read. `GET /me` returns `libraryQuotaBytes`, `libraryUsedBytes` and `libraryCount`, so the app can show free space and ask the user for more.
 
-One upload can be up to 2 GB. The library is included in the Hub's full backup (Servidor → Respaldo completo).
+One upload can be up to 2 GB. The library is included in the Hub's full backup (Server → Full backup).
 
 ### 12.2 Paths
 
@@ -675,7 +675,7 @@ All relative to `{baseUrl}/api/v1/apps/me`:
 
 | Method and route | What it does |
 |---|---|
-| `GET /library?prefix=Novelas/` | List (everything, or what starts with `prefix`), sorted by path |
+| `GET /library?prefix=Novels/` | List (everything, or what starts with `prefix`), sorted by path |
 | `PUT /library/{path}` | Upload or replace |
 | `GET /library/{path}` | Read: whole, or a part with `Range` |
 | `HEAD /library/{path}` | Same headers as `GET` (size, type, rev), no body |
@@ -688,14 +688,14 @@ All relative to `{baseUrl}/api/v1/apps/me`:
 
 A list item (`AppLibraryItem`):
 ```json
-{ "path": "Novelas/Tomo 1.epub", "size": 4812330, "sha256": "…", "contentType": "application/epub+zip",
+{ "path": "Novels/Volume 1.epub", "size": 4812330, "sha256": "…", "contentType": "application/epub+zip",
   "rev": 1, "createdAt": 1764800000000, "updatedAt": 1764800000000, "updatedBy": "PC" }
 ```
 
 ### 12.4 Upload
 
 ```http
-PUT /library/Novelas/Tomo%201.epub
+PUT /library/Novels/Volume%201.epub
 Content-Type: application/octet-stream
 Content-Length: 4812330
 If-None-Match: *                     ← optional, same preconditions as section 4.3 (If-Match: "rev")
@@ -712,7 +712,7 @@ X-Hub-Content-Type: application/epub+zip   ← optional; otherwise it's guessed 
 `GET /library/{path}` always answers with `Accept-Ranges: bytes`, `ETag: "<rev>"` and `X-Hub-Rev`.
 
 ```http
-GET /library/Apuntes/Pr%C3%A1ctico%204.pdf
+GET /library/Notes/R%C3%A9sum%C3%A9%204.pdf
 Range: bytes=0-65535
 → 206 Partial Content
   Content-Range: bytes 0-65535/2204118
@@ -745,11 +745,11 @@ player.setMediaItem(MediaItem.fromUri("$baseUrl/api/v1/apps/me/library/${encodeP
 
 **EPUB, CBZ, ZIP: entry by entry.** An EPUB is a ZIP of XHTML, CSS, images and fonts. The Hub can open it and hand out one inner file at a time, so the reader never downloads the whole book:
 ```http
-GET /library-zip/Novelas/Tomo%201.epub
+GET /library-zip/Novels/Volume%201.epub
 → 200 [ { "name": "META-INF/container.xml", "size": 250, "compressedSize": 180, "contentType": "application/xml" },
         { "name": "OEBPS/content.opf", … }, { "name": "OEBPS/Text/ch1.xhtml", "contentType": "application/xhtml+xml", … }, … ]
 
-GET /library-zip/Novelas/Tomo%201.epub?entry=OEBPS/Text/ch1.xhtml
+GET /library-zip/Novels/Volume%201.epub?entry=OEBPS/Text/ch1.xhtml
 → 200 <the chapter>   Content-Type: application/xhtml+xml   ETag: "<rev>-<crc>"
 ```
 How a reader opens a book:
@@ -788,8 +788,8 @@ Every library response carries `Content-Security-Policy: sandbox`, so if someone
 
 ```http
 POST /library-move
-{ "from": "Novelas/Tomo 1.epub", "to": "Leídos/Tomo 1.epub" }       ← one file
-{ "from": "Novelas", "to": "Archivo/Novelas", "overwrite": false }  ← a whole folder
+{ "from": "Novels/Volume 1.epub", "to": "Finished/Volume 1.epub" }       ← one file
+{ "from": "Novels", "to": "Archive/Novels", "overwrite": false }  ← a whole folder
 → 200 [ …the moved items, with rev + 1… ]
 ```
 - If something already exists at a destination, you get `409 exists`. Send `"overwrite": true` to replace it.
@@ -803,7 +803,7 @@ POST /library-move
 ```http
 POST /library-ticket
 { "path": "Audiolibros/Cap 1.m4b", "ttlMinutes": 360 }
-→ 200 { "url": "/api/v1/apps/library-t/1764821600000.Xk3…/lector/Audiolibros/Cap%201.m4b", "expiresAt": 1764821600000 }
+→ 200 { "url": "/api/v1/apps/library-t/1764821600000.Xk3…/reader/Audiobooks/Ch%201.m4b", "expiresAt": 1764821600000 }
 ```
 The full address is `baseUrl + url`. It works without a token until `expiresAt` (1 minute to 24 hours, 6 hours by default), supports `Range` and `?download=1`, and only opens that one file. Anyone holding the link can read the file until it expires, so don't share it. The device still needs Tailscale and the Hub's CA, like any other request.
 
@@ -826,7 +826,7 @@ const encodePath = (p) => p.split('/').map(encodeURIComponent).join('/');
 
 ## 13. Activity (weekly summary shown in the Hub)
 
-The Hub has an **Actividad** section that shows, for each connected app, a summary of what was done this week. To appear there, an app uploads a file named exactly **`activity.json`** to its space, using the normal file API (section 4):
+The Hub has an **Activity** section that shows, for each connected app, a summary of what was done this week. To appear there, an app uploads a file named exactly **`activity.json`** to its space, using the normal file API (section 4):
 
 ```http
 PUT /files/activity.json
@@ -871,7 +871,7 @@ A night belongs to the day you wake up on (`date`), and `bedtime` may be the eve
   "today": { "series": 3, "movies": 1 },
   "week":  { "series": 12, "movies": 2 } }
 ```
-When the keys are only `series` and/or `movies`, the card is titled "Series y películas".
+When the keys are only `series` and/or `movies`, the card is titled "Series and films".
 
 **Books Center** (`appId: "books-center"`), pages read per day, books in progress, and books finished this month and this year:
 ```json

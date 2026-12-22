@@ -215,10 +215,10 @@ export class Relays {
   }
 }
 
-/** The file the Hub shows in Actividad (spec/APPS.md §13). */
+/** The file the Hub shows in Activity (spec/APPS.md §13). */
 export const ACTIVITY_FILE = 'activity.json';
 
-/** The app's weekly summary in the Hub's Actividad section. */
+/** The app's weekly summary in the Hub's Activity section. */
 export class Activity {
   constructor(private readonly files: Files) {}
 
