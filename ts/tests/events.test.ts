@@ -39,6 +39,23 @@ describe('events()', () => {
     expect(opened).toBe(2);
   });
 
+  it('waits up to maxBackoffMs between tries', async () => {
+    const stop = new AbortController();
+    const waits: number[] = [];
+    const f = (async () => {
+      throw new TypeError('offline');
+    }) as unknown as typeof fetch;
+    await new HubClient(conn, { fetch: f }).events(() => {}, {
+      signal: stop.signal,
+      maxBackoffMs: 300_000,
+      sleep: async (ms) => {
+        waits.push(ms);
+        if (waits.length === 12) stop.abort();
+      },
+    });
+    expect(waits).toEqual([1000, 2000, 4000, 8000, 16000, 32000, 64000, 128000, 256000, 300000, 300000, 300000]);
+  });
+
   it('stops with revoked on 401', async () => {
     let lost = 0;
     const f = (async () => new Response('{"error":"no","code":"unauthorized"}', { status: 401 })) as unknown as typeof fetch;

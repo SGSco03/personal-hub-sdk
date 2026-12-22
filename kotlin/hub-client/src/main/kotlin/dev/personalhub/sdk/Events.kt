@@ -33,7 +33,8 @@ class SseParser {
 }
 
 /**
- * The live channel (spec/APPS.md §6) with reconnection: 1 s, 2 s, 4 s… up to 60 s between tries, and
+ * The live channel (spec/APPS.md §6) with reconnection: 1 s, 2 s, 4 s… up to 60 s between tries
+ * ([maxBackoffMs]: an app that reads offline for hours may prefer 300 s), and
  * a connection that stays silent for three heartbeats is dropped and opened again.
  */
 object HubEvents {
@@ -45,7 +46,9 @@ object HubEvents {
         onError: ((Throwable, Long) -> Unit)? = null,
         sleep: suspend (Long) -> Unit = { kotlinx.coroutines.delay(it) },
         silenceMs: Long? = null,
+        maxBackoffMs: Long = 60_000,
     ) {
+        val maxBackoff = maxBackoffMs.coerceAtLeast(1000)
         val heartbeat = heartbeatSec.coerceIn(15, 900)
         val silence = silenceMs ?: (heartbeat * 3 * 1000L)
         var backoff = 1000L
@@ -97,7 +100,7 @@ object HubEvents {
             }
             if (!currentCoroutineContext().isActive) break
             sleep(backoff)
-            backoff = minOf(60_000L, backoff * 2)
+            backoff = minOf(maxBackoff, backoff * 2)
         }
     }
 }

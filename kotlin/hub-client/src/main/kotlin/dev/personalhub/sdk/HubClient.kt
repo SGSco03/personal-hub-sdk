@@ -263,6 +263,8 @@ class HubClient(
         onError: ((Throwable, Long) -> Unit)? = null,
         sleep: suspend (Long) -> Unit = { kotlinx.coroutines.delay(it) },
         silenceMs: Long? = null,
-    ) = HubEvents.listen(session, onEvent, heartbeatSec, onOpen, onError, sleep, silenceMs)
+        /** The longest wait between tries (1 s, 2 s, 4 s… up to this). */
+        maxBackoffMs: Long = 60_000,
+    ) = HubEvents.listen(session, onEvent, heartbeatSec, onOpen, onError, sleep, silenceMs, maxBackoffMs)
 }
 

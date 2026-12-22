@@ -56,6 +56,23 @@ class EventsTest {
     }
 
     @Test
+    fun waitsUpToMaxBackoff() = runBlocking {
+        val waits = ArrayList<Long>()
+        lateinit var job: Job
+        val t = object : HubTransport {
+            override suspend fun send(request: HubHttpRequest): HubHttpResponse = throw IOException("offline")
+        }
+        job = launch {
+            HubClient(conn, t).events({}, maxBackoffMs = 300_000, sleep = {
+                waits += it
+                if (waits.size == 12) job.cancel()
+            })
+        }
+        job.join()
+        assertEquals(listOf(1000L, 2000, 4000, 8000, 16000, 32000, 64000, 128000, 256000, 300000, 300000, 300000), waits)
+    }
+
+    @Test
     fun stopsWithRevokedOn401() = runBlocking {
         var lost = 0
         val t = object : HubTransport {

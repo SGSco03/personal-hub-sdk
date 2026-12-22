@@ -15,6 +15,8 @@ export interface ListenOptions {
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
   /** How long without a byte (not even a ping) before giving up on a connection. Default: 3 heartbeats. */
   silenceMs?: number;
+  /** The longest wait between tries (1 s, 2 s, 4 s… up to this). Default 60 s; an app that reads offline for hours may prefer 300 s. */
+  maxBackoffMs?: number;
 }
 
 const defaultSleep = (ms: number, signal?: AbortSignal) =>
@@ -44,13 +46,14 @@ export function parseSse(chunk: string, carry: { buffer: string }): HubEvent[] {
 }
 
 /**
- * The live channel (spec/APPS.md §6) with reconnection: 1 s, 2 s, 4 s… up to 60 s between tries, and
+ * The live channel (spec/APPS.md §6) with reconnection: 1 s, 2 s, 4 s… up to 60 s between tries (`maxBackoffMs`), and
  * a connection that stays silent for three heartbeats is dropped and opened again.
  */
 export async function listen(s: Session, onEvent: (e: HubEvent) => void, o: ListenOptions = {}): Promise<void> {
   const heartbeat = Math.min(900, Math.max(15, o.heartbeatSec ?? 300));
   const silence = o.silenceMs ?? heartbeat * 3 * 1000;
   const sleep = o.sleep ?? defaultSleep;
+  const maxBackoff = Math.max(1000, o.maxBackoffMs ?? 60_000);
   let backoff = 1000;
   while (!o.signal?.aborted) {
     const local = new AbortController();
@@ -86,6 +89,6 @@ export async function listen(s: Session, onEvent: (e: HubEvent) => void, o: List
     }
     if (o.signal?.aborted) break;
     await sleep(backoff, o.signal);
-    backoff = Math.min(60_000, backoff * 2);
+    backoff = Math.min(maxBackoff, backoff * 2);
   }
 }
