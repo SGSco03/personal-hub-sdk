@@ -6,10 +6,14 @@ as the work it describes.
 ## Now
 
 - **Branch:** `main` (no work branch).
-- **In progress:** milestone 5, 1.0: version 1.0.0, `protocol` in `GET /me` (spec first, Hub 2.21 next).
-- **Next step:** tag `v1.0.0` with its release once CI is green on `main`; then in the Hub: `protocol: 1`
-  in `AppSummary`, and its `docs/APPS.md` pointing to `spec/APPS.md` here.
-- **Blocked on the user:** nothing.
+- **In progress:** nothing. 1.0.0 is on `main` (`f22989a`, CI green).
+- **Next step:** milestone 6, the apps, each in its own repository. Here, only fixes that a migration
+  turns up (with a conformance case, in both clients).
+- **Blocked on the user:**
+  - The tag `v1.0.0` and its release: this session can't push tags or create releases. On `main`:
+    `git tag -a v1.0.0 f22989a -m "Personal Hub SDK 1.0.0" && git push origin v1.0.0`, then
+    `gh release create v1.0.0 --title 1.0.0 --notes-from-tag` (or GitHub → Releases → Draft a new release).
+  - Deleting the branch `dev/v1` (`git push origin --delete dev/v1`): this session can't delete branches.
 
 ## Milestones
 
@@ -26,14 +30,14 @@ as the work it describes.
 3. [x] **Kotlin client** (`kotlin/`): the same, with OkHttp and the pinned CA; conformance runner (`b5d1c99`)
    - [x] Real transport and pinning tested against a local HTTPS server with a made-up CA (`0b8cb7f`)
 4. [x] **CI**: both clients, `ci-logs` (with the Kotlin totals), purge-artifacts (`b5d1c99`)
-5. [~] **1.0**: tag `v1.0.0`; the Hub's `docs/APPS.md` points here
+5. [x] **1.0**: version 1.0.0 (`f22989a`); the Hub's `docs/APPS.md` points here (Hub 2.21). Tag `v1.0.0`: by the user
 6. [ ] **Apps** (each in its own repository): GAPT, Books Center, Mant, Samt, Soma
 
 ## Log
 
 Newest first: date · what changed · commit · CI.
 
-- 2026-12-22 · 1.0.0 on `main` (squash of `dev/v1`) · see `git log` · pending
+- 2026-12-22 · 1.0.0 on `main` (squash of `dev/v1`) · `f22989a` · green
 - 2026-12-22 · 1.0.0: `protocol` in `AppSummary` (spec, both clients, a conformance step) · `dev/v1` · green
 - 2026-12-22 · OkHttp transport and pinning tested with a local HTTPS server (68 Kotlin tests) · `0b8cb7f` · green
 - 2026-12-22 · Test totals in the CI log, a self-test of the Kotlin runner, `HubLink`/`HubPairing` names in TS, docs · `8bfaeeb` · green
