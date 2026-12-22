@@ -24,7 +24,7 @@ below keep the general rules, but in practice a "release" is a `vX.Y.Z` tag.
 | `main` | What works. Every push is a usable version | Tests both clients |
 | `dev/<topic>` | Work in progress (`dev/events`, `dev/fix-sync`) | Tests both clients |
 | `ci-logs` | Written by CI: the log of the latest build | Nothing. Never edited by hand |
-| Tags `vX.Y.Z` | Fixed versions: what apps pin their submodule to | Tests; the release is created by hand (section 8) |
+| Tags `vX.Y.Z` | Fixed versions: what apps pin their submodule to | Tests. `release.yml` creates the tag and its release (section 8) |
 
 - Small things (a text, a one-line fix) can go straight to `main`.
 - Big things go in `dev/<topic>` and land on `main` **as a single commit** (`git merge --squash`),
@@ -200,8 +200,9 @@ fail, and so do the builds that depend on them. Rules:
 
 ## 8. Releases
 
-- A release is a **tag `vX.Y.Z`** on `main`, with a GitHub release whose notes come from the latest
-  commits (`git log -40 --no-merges --pretty='- %s (%h)' | grep -v -e '^- WIP' -e '^- CI' | head -12`).
+- A release is a **tag `vX.Y.Z`** on `main`, with a GitHub release whose notes come from the commits
+  since the previous tag. `.github/workflows/release.yml` makes both when a change to
+  `version.properties` lands on `main`; *Run workflow* with a commit tags an older version by hand.
 - No binaries: apps build the SDK from source through the submodule.
 - **Versioning:** the version lives in `version.properties` (`sdk.version`), and both clients report
   it. Breaking API changes bump the major version. The Hub protocol version an SDK speaks is in

@@ -1,0 +1,58 @@
+name: release
+
+# Tags a version and publishes its GitHub release (GIT_AND_CI.md §8).
+# - By itself: when a change to version.properties lands on main.
+# - By hand (Run workflow): for a given commit of main, for versions that were never tagged.
+# The version is the one in that commit's version.properties; a version already released is skipped.
+on:
+  push:
+    branches: [main]
+    paths: ['version.properties']
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit of main to tag (empty: the latest). Its version.properties gives the version."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Tag and release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ inputs.commit || github.sha }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse --verify "${COMMIT}^{commit}")
+          git merge-base --is-ancestor "$sha" origin/main || { echo "::error::$COMMIT is not on main"; exit 1; }
+          version() { git show "$1:version.properties" | sed -n 's/^sdk\.version=//p' | tr -d '[:space:]'; }
+          v=$(version "$sha")
+          tag="v$v"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag is already released."
+            exit 0
+          fi
+          prev=$(git describe --tags --abbrev=0 "$sha^" 2>/dev/null || true)
+          notes=$(git log ${prev:+$prev..}"$sha" --no-merges --pretty='- %s (%h)' | grep -v -e '^- WIP' -e '^- CI' -e 'skip ci' | head -12 || true)
+          latest=--latest=false
+          [ "$(version origin/main)" = "$v" ] && latest=--latest
+          gh release create "$tag" --target "$sha" --title "$v" --notes "${notes:-Personal Hub SDK $v}" "$latest"
+          echo "Released $tag at ${sha:0:7}." | tee -a "$GITHUB_STEP_SUMMARY"

@@ -10,10 +10,8 @@ as the work it describes.
 - **Next step:** milestone 6, the apps, each in its own repository. Here, only fixes that a migration
   turns up (with a conformance case, in both clients).
 - **Blocked on the user:**
-  - The tags and their releases (this session can't push tags or create releases): `v1.0.0` on
-    `f22989a` and `v1.0.1` and `v1.1.0` on their commits (`git log --oneline`). For each:
-    `git tag -a vX.Y.Z <commit> -m "Personal Hub SDK X.Y.Z" && git push origin vX.Y.Z`, then
-    `gh release create vX.Y.Z --title X.Y.Z --notes-from-tag`. Apps pin the commits already; the tags name them.
+  - The tags of 1.0.0, 1.0.1 and 1.1.0: Actions → release → Run workflow, once per commit
+    (`f22989a`, `f628017`, `eee9dda`, in that order). New versions are tagged by `release.yml` by itself.
   - Deleting the branch `dev/v1` (`git push origin --delete dev/v1`): this session can't delete branches.
 
 ## Milestones
@@ -39,6 +37,7 @@ as the work it describes.
 
 Newest first: date · what changed · commit · CI.
 
+- 2026-12-22 · `release.yml`: tags and releases each version when version.properties changes on main · `main` · —
 - 2026-12-22 · 1.1.0: `events()` takes `maxBackoffMs` (Books Center waits up to 5 minutes offline, for the battery) · `eee9dda` · green
 - 2026-12-22 · 1.0.1: Kotlin `HubLink.parse` returns null for a broken escape (`%zz`) instead of throwing; conformance step (found migrating Books Center) · `f628017` · green
 - 2026-12-22 · 1.0.0 on `main` (squash of `dev/v1`) · `f22989a` · green
