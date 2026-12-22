@@ -1,0 +1,23 @@
+# Keys and secrets: never in the repository
+*.p12
+*.jks
+*.keystore
+*.pem
+*.key
+keystore/
+keystore.properties
+key.properties
+.env
+.env.*
+!.env.example
+*-secrets.txt
+service-account*.json
+
+# Build outputs and dependencies
+build/
+dist/
+node_modules/
+.gradle/
+local.properties
+.kotlin/
+*.tsbuildinfo
