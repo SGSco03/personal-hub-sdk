@@ -32,13 +32,14 @@ as the work it describes.
    - [x] Real transport and pinning tested against a local HTTPS server with a made-up CA (`0b8cb7f`)
 4. [x] **CI**: both clients, `ci-logs` (with the Kotlin totals), purge-artifacts (`b5d1c99`)
 5. [x] **1.0**: version 1.0.0 (`f22989a`); the Hub's `docs/APPS.md` points here (Hub 2.21). Tag `v1.0.0`: by the user
-6. [ ] **Apps** (each in its own repository): GAPT, Books Center, Mant, Samt, Soma
+6. [~] **Apps** (on 1.1.0 or 1.0.0): GAPT, Books Center, Soma, Samt, Mant done; Bong pending (its extension has no build step)
+    (each in its own repository): GAPT, Books Center, Mant, Samt, Soma
 
 ## Log
 
 Newest first: date · what changed · commit · CI.
 
-- 2026-12-22 · 1.1.0: `events()` takes `maxBackoffMs` (Books Center waits up to 5 minutes offline, for the battery) · `main` · pending
+- 2026-12-22 · 1.1.0: `events()` takes `maxBackoffMs` (Books Center waits up to 5 minutes offline, for the battery) · `eee9dda` · green
 - 2026-12-22 · 1.0.1: Kotlin `HubLink.parse` returns null for a broken escape (`%zz`) instead of throwing; conformance step (found migrating Books Center) · `f628017` · green
 - 2026-12-22 · 1.0.0 on `main` (squash of `dev/v1`) · `f22989a` · green
 - 2026-12-22 · 1.0.0: `protocol` in `AppSummary` (spec, both clients, a conformance step) · `dev/v1` · green
