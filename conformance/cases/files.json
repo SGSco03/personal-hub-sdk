@@ -1,0 +1,440 @@
+{
+  "title": "Files with versions",
+  "spec": "§4",
+  "connection": {
+    "baseUrl": "https://100.64.0.10:8443",
+    "token": "t0k3n",
+    "appId": "demo"
+  },
+  "steps": [
+    {
+      "call": "files.list",
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/files",
+            "headers": {
+              "authorization": "Bearer t0k3n"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": [
+              {
+                "name": "config.json",
+                "rev": 4,
+                "size": 7,
+                "sha256": "ab",
+                "updatedAt": 1764800300000,
+                "updatedBy": "Pixel 10",
+                "versions": 4
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "result": [
+          {
+            "name": "config.json",
+            "rev": 4
+          }
+        ]
+      }
+    },
+    {
+      "call": "files.get",
+      "args": {
+        "name": "config.json"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/files/config.json"
+          },
+          "response": {
+            "status": 200,
+            "headers": {
+              "etag": "\"4\"",
+              "x-hub-rev": "4",
+              "content-type": "application/json; charset=utf-8"
+            },
+            "body": {
+              "$text": "{\"a\":1}"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "rev": 4,
+          "notModified": false,
+          "bytes": {
+            "$text": "{\"a\":1}"
+          }
+        }
+      }
+    },
+    {
+      "call": "files.get",
+      "args": {
+        "name": "config.json",
+        "ifNoneMatch": 4
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/files/config.json",
+            "headers": {
+              "if-none-match": "\"4\""
+            }
+          },
+          "response": {
+            "status": 304,
+            "headers": {
+              "etag": "\"4\""
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "rev": 4,
+          "notModified": true,
+          "bytes": null
+        }
+      }
+    },
+    {
+      "call": "files.get",
+      "args": {
+        "name": "nope.json"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/files/nope.json"
+          },
+          "response": {
+            "status": 404,
+            "body": {
+              "error": "Archivo no encontrado",
+              "code": "not_found"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "call": "files.put",
+      "args": {
+        "name": "config.json",
+        "text": "{\"a\":2}",
+        "ifMatch": 4
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/v1/apps/me/files/config.json",
+            "headers": {
+              "if-match": "\"4\"",
+              "content-type": "application/json; charset=utf-8"
+            },
+            "body": {
+              "$text": "{\"a\":2}"
+            }
+          },
+          "response": {
+            "status": 200,
+            "headers": {
+              "etag": "\"5\""
+            },
+            "body": {
+              "name": "config.json",
+              "rev": 5,
+              "size": 7,
+              "sha256": "ab",
+              "updatedAt": 1764800300000,
+              "updatedBy": "Pixel 10",
+              "versions": 4
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "rev": 5
+        }
+      }
+    },
+    {
+      "call": "files.put",
+      "args": {
+        "name": "new.json",
+        "text": "{}",
+        "ifNoneMatch": "*"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/v1/apps/me/files/new.json",
+            "headers": {
+              "if-none-match": "*"
+            }
+          },
+          "response": {
+            "status": 201,
+            "body": {
+              "name": "new.json",
+              "rev": 1,
+              "size": 7,
+              "sha256": "ab",
+              "updatedAt": 1764800300000,
+              "updatedBy": "Pixel 10",
+              "versions": 4
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "name": "new.json",
+          "rev": 1
+        }
+      }
+    },
+    {
+      "call": "files.put",
+      "args": {
+        "name": "db.sqlite",
+        "base64": "AAECAw=="
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/v1/apps/me/files/db.sqlite",
+            "headers": {
+              "content-type": "application/octet-stream"
+            },
+            "body": {
+              "$base64": "AAECAw=="
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "name": "db.sqlite",
+              "rev": 2,
+              "size": 7,
+              "sha256": "ab",
+              "updatedAt": 1764800300000,
+              "updatedBy": "Pixel 10",
+              "versions": 4
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "rev": 2
+        }
+      }
+    },
+    {
+      "call": "files.put",
+      "args": {
+        "name": "config.json",
+        "text": "{\"a\":3}",
+        "ifMatch": 4
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/v1/apps/me/files/config.json"
+          },
+          "response": {
+            "status": 412,
+            "body": {
+              "error": "El archivo cambió en el servidor",
+              "code": "conflict",
+              "current": {
+                "name": "config.json",
+                "rev": 6,
+                "size": 7,
+                "sha256": "ab",
+                "updatedAt": 1764800300000,
+                "updatedBy": "Pixel 10",
+                "versions": 4
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "conflict",
+          "status": 412,
+          "current": {
+            "rev": 6
+          }
+        }
+      }
+    },
+    {
+      "call": "files.put",
+      "args": {
+        "name": "big.bin",
+        "base64": "AA=="
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/v1/apps/me/files/big.bin"
+          },
+          "response": {
+            "status": 507,
+            "body": {
+              "error": "La app llegó a su tope de espacio",
+              "code": "quota"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "quota",
+          "status": 507
+        }
+      }
+    },
+    {
+      "call": "files.delete",
+      "args": {
+        "name": "config.json",
+        "ifMatch": 6
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/api/v1/apps/me/files/config.json",
+            "headers": {
+              "if-match": "\"6\""
+            }
+          },
+          "response": {
+            "status": 204
+          }
+        }
+      ],
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "call": "files.delete",
+      "args": {
+        "name": "gone.json"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/api/v1/apps/me/files/gone.json"
+          },
+          "response": {
+            "status": 404,
+            "body": {
+              "error": "Archivo no encontrado",
+              "code": "not_found"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "call": "files.versions",
+      "args": {
+        "name": "config.json"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/files/config.json/versions"
+          },
+          "response": {
+            "status": 200,
+            "body": [
+              {
+                "rev": 6,
+                "size": 7,
+                "sha256": "x",
+                "updatedAt": 2,
+                "updatedBy": "PC"
+              },
+              {
+                "rev": 5,
+                "size": 7,
+                "sha256": "y",
+                "updatedAt": 1,
+                "updatedBy": "PC"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "result": [
+          {
+            "rev": 6
+          },
+          {
+            "rev": 5
+          }
+        ]
+      }
+    },
+    {
+      "call": "files.version",
+      "args": {
+        "name": "config.json",
+        "rev": 5
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/files/config.json/versions/5"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "$text": "{\"a\":1}"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "$text": "{\"a\":1}"
+        }
+      }
+    }
+  ]
+}

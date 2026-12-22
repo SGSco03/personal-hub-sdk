@@ -1,0 +1,247 @@
+{
+  "title": "RecordSync: push, a conflict the local side wins, and pull",
+  "spec": "§5, ARCHITECTURE §4",
+  "connection": {
+    "baseUrl": "https://100.64.0.10:8443",
+    "token": "t0k3n",
+    "appId": "demo"
+  },
+  "steps": [
+    {
+      "call": "sync",
+      "args": {
+        "hub": "https://100.64.0.10:8443",
+        "state": {
+          "hub": "https://100.64.0.10:8443",
+          "cursor": 20,
+          "lastSyncAt": 500
+        },
+        "now": 1000,
+        "store": {
+          "collections": [
+            "notes"
+          ],
+          "data": [
+            {
+              "collection": "notes",
+              "id": "d",
+              "data": {
+                "t": "edited here"
+              }
+            },
+            {
+              "collection": "notes",
+              "id": "h",
+              "data": {
+                "t": "older edit"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "collection": "notes",
+              "id": "d",
+              "rev": 5,
+              "dirty": true,
+              "gone": false,
+              "changedAt": 900
+            },
+            {
+              "collection": "notes",
+              "id": "h",
+              "rev": 6,
+              "dirty": true,
+              "gone": false,
+              "changedAt": 100
+            }
+          ]
+        }
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/apps/me/records",
+            "body": {
+              "changes": [
+                {
+                  "collection": "notes",
+                  "id": "d",
+                  "baseRev": 5,
+                  "data": {
+                    "t": "edited here"
+                  }
+                },
+                {
+                  "collection": "notes",
+                  "id": "h",
+                  "baseRev": 6,
+                  "data": {
+                    "t": "older edit"
+                  }
+                }
+              ],
+              "force": false
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "applied": [],
+              "conflicts": [
+                {
+                  "collection": "notes",
+                  "id": "d",
+                  "rev": 7,
+                  "data": {
+                    "t": "edited there"
+                  },
+                  "deleted": false,
+                  "updatedAt": 800
+                },
+                {
+                  "collection": "notes",
+                  "id": "h",
+                  "rev": 9,
+                  "data": {
+                    "t": "newer there"
+                  },
+                  "deleted": false,
+                  "updatedAt": 500
+                }
+              ]
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/apps/me/records",
+            "body": {
+              "changes": [
+                {
+                  "collection": "notes",
+                  "id": "d",
+                  "baseRev": 7,
+                  "data": {
+                    "t": "edited here"
+                  }
+                }
+              ],
+              "force": true
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "applied": [
+                {
+                  "collection": "notes",
+                  "id": "d",
+                  "rev": 21
+                }
+              ],
+              "conflicts": []
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/records?since=20&limit=1000"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "cursor": 22,
+              "full": false,
+              "more": false,
+              "records": [
+                {
+                  "collection": "notes",
+                  "id": "d",
+                  "rev": 21,
+                  "data": {
+                    "t": "edited here"
+                  },
+                  "deleted": false,
+                  "updatedAt": 1000
+                },
+                {
+                  "collection": "notes",
+                  "id": "e",
+                  "rev": 22,
+                  "data": {
+                    "t": "from elsewhere"
+                  },
+                  "deleted": false,
+                  "updatedAt": 950
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "pushed": 1,
+          "pulled": 1,
+          "first": false
+        },
+        "state": {
+          "hub": "https://100.64.0.10:8443",
+          "cursor": 22,
+          "lastSyncAt": 1000
+        },
+        "store": {
+          "data": [
+            {
+              "collection": "notes",
+              "id": "d",
+              "data": {
+                "t": "edited here"
+              }
+            },
+            {
+              "collection": "notes",
+              "id": "h",
+              "data": {
+                "t": "newer there"
+              }
+            },
+            {
+              "collection": "notes",
+              "id": "e",
+              "data": {
+                "t": "from elsewhere"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "collection": "notes",
+              "id": "d",
+              "rev": 21,
+              "dirty": false,
+              "gone": false
+            },
+            {
+              "collection": "notes",
+              "id": "h",
+              "rev": 9,
+              "dirty": false,
+              "gone": false
+            },
+            {
+              "collection": "notes",
+              "id": "e",
+              "rev": 22,
+              "dirty": false,
+              "gone": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

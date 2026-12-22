@@ -1,0 +1,164 @@
+{
+  "title": "RecordSync: deletes, a never-sent record, and a full copy",
+  "spec": "§5, ARCHITECTURE §4",
+  "connection": {
+    "baseUrl": "https://100.64.0.10:8443",
+    "token": "t0k3n",
+    "appId": "demo"
+  },
+  "steps": [
+    {
+      "call": "sync",
+      "args": {
+        "hub": "https://100.64.0.10:8443",
+        "state": {
+          "hub": "https://100.64.0.10:8443",
+          "cursor": 30,
+          "lastSyncAt": 500
+        },
+        "now": 1000,
+        "store": {
+          "collections": [
+            "notes"
+          ],
+          "data": [
+            {
+              "collection": "notes",
+              "id": "keep",
+              "data": {
+                "t": "k"
+              }
+            },
+            {
+              "collection": "notes",
+              "id": "stale",
+              "data": {
+                "t": "s"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "collection": "notes",
+              "id": "draft",
+              "rev": 0,
+              "dirty": true,
+              "gone": true,
+              "changedAt": 900
+            },
+            {
+              "collection": "notes",
+              "id": "old",
+              "rev": 4,
+              "dirty": true,
+              "gone": true,
+              "changedAt": 900
+            },
+            {
+              "collection": "notes",
+              "id": "keep",
+              "rev": 8,
+              "dirty": false,
+              "gone": false
+            },
+            {
+              "collection": "notes",
+              "id": "stale",
+              "rev": 3,
+              "dirty": false,
+              "gone": false
+            }
+          ]
+        }
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/apps/me/records",
+            "body": {
+              "changes": [
+                {
+                  "collection": "notes",
+                  "id": "old",
+                  "baseRev": 4,
+                  "deleted": true
+                }
+              ],
+              "force": false
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "applied": [
+                {
+                  "collection": "notes",
+                  "id": "old",
+                  "rev": 31
+                }
+              ],
+              "conflicts": []
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/records?since=30&limit=1000"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "cursor": 31,
+              "full": true,
+              "more": false,
+              "records": [
+                {
+                  "collection": "notes",
+                  "id": "keep",
+                  "rev": 8,
+                  "data": {
+                    "t": "k"
+                  },
+                  "deleted": false,
+                  "updatedAt": 0
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "pushed": 1,
+          "pulled": 1,
+          "first": false
+        },
+        "state": {
+          "cursor": 31
+        },
+        "store": {
+          "data": [
+            {
+              "collection": "notes",
+              "id": "keep",
+              "data": {
+                "t": "k"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "collection": "notes",
+              "id": "keep",
+              "rev": 8,
+              "dirty": false,
+              "gone": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

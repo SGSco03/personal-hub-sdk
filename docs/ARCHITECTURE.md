@@ -52,11 +52,25 @@ Transport:
   explains how), and `HubPairing` still compares the CA the Hub serves with the link's fingerprint.
   An `Unreachable` error from a browser may mean "the CA isn't installed"; the app says so.
 
+Where the languages differ, each does what is natural in it, with the same behaviour:
+
+| | Kotlin | TypeScript |
+|---|---|---|
+| Calls | `suspend` functions | `Promise`s |
+| Stopping `events()` | cancel the coroutine | an `AbortSignal` |
+| Uploads | `Upload.Bytes` / `Upload.Text`, or the `ByteArray` and `String` overloads | `Uint8Array` or `string` |
+| Preconditions | `Precondition.rev(n)`, `Precondition.ABSENT`, `Precondition.EXISTS` | `{ ifMatch: n }`, `{ ifNoneMatch: '*' }`, `{ ifMatch: '*' }` |
+| Ranges | `ByteRange.Span(start, end)`, `ByteRange.Suffix(n)` | `[start, end]`, `{ suffix: n }` |
+| Record data | `JsonObject` | plain objects |
+| Error kinds | `HubErrorKind.NOT_YOUR_HUB` (its `id` is `"notYourHub"`) | `'notYourHub'` |
+| Libraries that fetch by themselves (players, readers) | `HubTls.client(caPem)`: an `OkHttpClient` that trusts only the Hub's CA, plus `library.url()` or `library.ticket()` | `library.url()` with the token, or `library.ticket()` |
+| `events()` and a silent connection | OkHttp's read timeout (three heartbeats) | a timer that aborts the request |
+
 Errors (`HubErrorKind`): `notConnected`, `unreachable`, `notYourHub`, `revoked` (401: the app must
 connect again; the SDK marks the connection as lost), `noCode`, `badCode`, `conflict` (412/409, with
 the current version), `quota`, `noSpace`, `tooLarge`, `libraryDisabled`, `notFound`, `paused`
 (503 `upstream_paused`, with `retryAfterSec`), `relayPending`, `relayDenied`, `relayUnknown`,
-`routeNotAllowed`, `badRequest`, `server` (5xx), `other`. Each carries `status`, the Hub's `code` and
+`routeNotAllowed`, `relayBlocked`, `upstream` (502), `exists` (409 on a library move), `badRequest`, `server` (5xx), `other`. Each carries `status`, the Hub's `code` and
 message.
 
 ## 4. RecordSync
@@ -73,7 +87,7 @@ The same engine the apps had, made generic:
 - **First sync** with a Hub (or a different Hub): pull everything, then settle each local record
   against the Hub's by id. Apps whose ids differ between devices (Mant matches works by title) give a
   `FirstSync` hook that can map local records to remote ones before that.
-- **State** (`SyncState`: hub, cursor, lastSyncAt, activitySent) is returned to the app to store.
+- **State** (`SyncState`: hub, cursor, lastSyncAt) is returned to the app to store.
 - Default `MergePolicy`: newest wins, by the record's `updatedAt` field if it has one, otherwise by
   when it changed locally / on the Hub.
 

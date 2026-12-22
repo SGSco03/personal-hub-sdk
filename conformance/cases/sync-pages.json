@@ -1,0 +1,209 @@
+{
+  "title": "RecordSync: pulls every page, skips what is dirty here",
+  "spec": "§5",
+  "connection": {
+    "baseUrl": "https://100.64.0.10:8443",
+    "token": "t0k3n",
+    "appId": "demo"
+  },
+  "steps": [
+    {
+      "call": "sync",
+      "args": {
+        "hub": "https://100.64.0.10:8443",
+        "state": {
+          "hub": "https://100.64.0.10:8443",
+          "cursor": 40,
+          "lastSyncAt": 500
+        },
+        "now": 1000,
+        "pageSize": 2,
+        "store": {
+          "collections": [
+            "notes"
+          ],
+          "data": [
+            {
+              "collection": "notes",
+              "id": "mine",
+              "data": {
+                "t": "local"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "collection": "notes",
+              "id": "mine",
+              "rev": 41,
+              "dirty": true,
+              "gone": false,
+              "changedAt": 990
+            }
+          ]
+        }
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/apps/me/records",
+            "body": {
+              "changes": [
+                {
+                  "collection": "notes",
+                  "id": "mine",
+                  "baseRev": 41,
+                  "data": {
+                    "t": "local"
+                  }
+                }
+              ],
+              "force": false
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "applied": [
+                {
+                  "collection": "notes",
+                  "id": "mine",
+                  "rev": 45
+                }
+              ],
+              "conflicts": []
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/records?since=40&limit=2"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "cursor": 42,
+              "full": false,
+              "more": true,
+              "records": [
+                {
+                  "collection": "notes",
+                  "id": "p1",
+                  "rev": 41,
+                  "data": {
+                    "n": 1
+                  },
+                  "deleted": false,
+                  "updatedAt": 0
+                },
+                {
+                  "collection": "notes",
+                  "id": "p2",
+                  "rev": 42,
+                  "data": {
+                    "n": 2
+                  },
+                  "deleted": false,
+                  "updatedAt": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/records?since=42&limit=2"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "cursor": 45,
+              "full": false,
+              "more": false,
+              "records": [
+                {
+                  "collection": "notes",
+                  "id": "p3",
+                  "rev": 43,
+                  "data": null,
+                  "deleted": true,
+                  "updatedAt": 0
+                },
+                {
+                  "collection": "notes",
+                  "id": "mine",
+                  "rev": 45,
+                  "data": {
+                    "t": "local"
+                  },
+                  "deleted": false,
+                  "updatedAt": 0
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "pushed": 1,
+          "pulled": 3
+        },
+        "state": {
+          "cursor": 45
+        },
+        "store": {
+          "data": [
+            {
+              "collection": "notes",
+              "id": "mine",
+              "data": {
+                "t": "local"
+              }
+            },
+            {
+              "collection": "notes",
+              "id": "p1",
+              "data": {
+                "n": 1
+              }
+            },
+            {
+              "collection": "notes",
+              "id": "p2",
+              "data": {
+                "n": 2
+              }
+            }
+          ],
+          "rows": [
+            {
+              "collection": "notes",
+              "id": "mine",
+              "rev": 45,
+              "dirty": false,
+              "gone": false
+            },
+            {
+              "collection": "notes",
+              "id": "p1",
+              "rev": 41,
+              "dirty": false,
+              "gone": false
+            },
+            {
+              "collection": "notes",
+              "id": "p2",
+              "rev": 42,
+              "dirty": false,
+              "gone": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

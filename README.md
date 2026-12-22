@@ -7,7 +7,7 @@ The Hub is a personal server: each app that connects gets its own isolated space
 files, synced records, a library of large files, live events, relays to internet services, and an
 activity summary. The contract is [`spec/APPS.md`](spec/APPS.md).
 
-> Status: **in development** (towards 1.0). See [`docs/PROGRESS.md`](docs/PROGRESS.md).
+> Version **1.0.0**, protocol 1 (Hub 2.21). Where the work stands: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Use it in an app
 
@@ -46,6 +46,36 @@ dependencies { implementation("dev.personalhub.sdk:hub-client") }
 | `RecordSync` | The sync engine: push, pull, first sync and conflicts, over your own storage |
 
 Design and reasons: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+### Kotlin
+
+```kotlin
+val link = HubLink.parse(scanned) ?: return showError("That's not a Hub link")
+val paired = HubPairing.pair(link, AppIdentity("books", "Books Center"), deviceName = "Boox")
+store(paired.connection)                      // HubSdkJson.encodeToString(paired.connection)
+
+val hub = HubClient(connection) { markDisconnected() }   // trusts only the Hub's CA
+val sync = RecordSync(hub.records, myRecordStore)
+syncState = sync.sync(connection.baseUrl, syncState).state
+hub.activity.publish(activityJson, lastSent)
+scope.launch { hub.events({ if (it.key == "records") requestSync() }, onOpen = ::requestSync) }
+```
+
+### TypeScript
+
+```ts
+const link = HubLink.parse(pasted);
+if (!link) throw new Error("That's not a Hub link");
+const { connection } = await HubPairing.pair(link, { appId: 'books', appName: 'Books Center' }, 'Brave');
+
+const hub = new HubClient(connection, { onRevoked: markDisconnected });
+const sync = new RecordSync(hub.records, myRecordStore);
+syncState = (await sync.sync(connection.baseUrl, syncState)).state;
+await hub.activity.publish(activityJson, lastSent);
+hub.events((e) => { if (e.key === 'records') requestSync(); }, { onOpen: requestSync, signal });
+```
+
+Errors are `HubError`s: show your own text for each `kind` (`unreachable`, `revoked`, `quota`…).
 
 ## License
 

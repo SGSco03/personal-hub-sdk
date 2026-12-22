@@ -1,6 +1,6 @@
 # Personal Hub — App data API
 
-The contract between the Personal Hub and the apps that connect to it (Hub 2.20, protocol 1). It lives
+The contract between the Personal Hub and the apps that connect to it (Hub 2.21, protocol 1). It lives
 in this public repository so that every app can read it; the clients in `kotlin/` and `ts/` implement
 it, and `conformance/` checks that they agree. Sections are cited as "APPS.md §n" in the apps.
 
@@ -553,7 +553,7 @@ curl --cacert $CA -H "Authorization: Bearer $T" -N $B/api/v1/apps/me/events
 ## 9. Data types (JSON)
 ```kotlin
 AppSummary      { id, name, createdAt, quotaBytes, maxFileBytes, maxVersions, usedBytes, fileCount, recordCount, clients: [AppClientInfo],
-                  libraryQuotaBytes, libraryUsedBytes, libraryCount }
+                  libraryQuotaBytes, libraryUsedBytes, libraryCount, protocol }
 AppClientInfo   { id, name, createdAt, lastSeenAt, listening, current }
 AppFileInfo     { name, rev, size, sha256, updatedAt, updatedBy, versions }
 AppFileVersion  { rev, size, sha256, updatedAt, updatedBy }
@@ -570,6 +570,8 @@ AppLibraryTicketRequest { path, ttlMinutes = 360 }  →  AppLibraryTicket { url,
 AppLibraryConflict { error, code: "conflict", current: AppLibraryItem? }
 ```
 `GET /me` returns the app's `AppSummary`, with `current: true` on this device's client. It is useful for showing "connected to Hub as Pixel 10".
+
+`protocol` (Hub 2.21+; missing on older Hubs) is the version of this contract the Hub speaks: **1**. Additions that old clients can ignore (a new field, a new route) don't change it; a change that old clients would get wrong does, and is described here first.
 
 The canonical Kotlin definitions are in `shared/src/main/kotlin/dev/personalhub/shared/Apps.kt` in the Personal Hub repository.
 

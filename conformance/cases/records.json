@@ -1,0 +1,191 @@
+{
+  "title": "Records: pages and pushes",
+  "spec": "§5",
+  "connection": {
+    "baseUrl": "https://100.64.0.10:8443",
+    "token": "t0k3n",
+    "appId": "demo"
+  },
+  "steps": [
+    {
+      "call": "records.pull",
+      "args": {
+        "since": 0
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/records?since=0&limit=1000"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "cursor": 48230,
+              "full": true,
+              "more": false,
+              "records": [
+                {
+                  "collection": "workouts",
+                  "id": "w1",
+                  "rev": 48190,
+                  "data": {
+                    "name": "Legs"
+                  },
+                  "deleted": false,
+                  "updatedAt": 1764800000000
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "cursor": 48230,
+          "full": true,
+          "more": false,
+          "records": [
+            {
+              "id": "w1",
+              "rev": 48190
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "records.pull",
+      "args": {
+        "since": 48230,
+        "limit": 2
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/records?since=48230&limit=2"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "cursor": 48231,
+              "full": false,
+              "more": true,
+              "records": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "more": true
+        }
+      }
+    },
+    {
+      "call": "records.push",
+      "args": {
+        "changes": [
+          {
+            "collection": "workouts",
+            "id": "w1",
+            "baseRev": 48190,
+            "data": {
+              "name": "Legs (heavy)"
+            }
+          }
+        ]
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/apps/me/records",
+            "body": {
+              "changes": [
+                {
+                  "collection": "workouts",
+                  "id": "w1",
+                  "baseRev": 48190,
+                  "data": {
+                    "name": "Legs (heavy)"
+                  }
+                }
+              ],
+              "force": false
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "applied": [
+                {
+                  "collection": "workouts",
+                  "id": "w1",
+                  "rev": 48231
+                }
+              ],
+              "conflicts": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "applied": [
+            {
+              "rev": 48231
+            }
+          ],
+          "conflicts": []
+        }
+      }
+    },
+    {
+      "call": "records.push",
+      "args": {
+        "changes": [
+          {
+            "collection": "sets",
+            "id": "s1",
+            "baseRev": 3,
+            "deleted": true
+          }
+        ],
+        "force": true
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/apps/me/records",
+            "body": {
+              "changes": [
+                {
+                  "collection": "sets",
+                  "id": "s1",
+                  "baseRev": 3,
+                  "deleted": true
+                }
+              ],
+              "force": true
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "applied": [],
+              "conflicts": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "applied": []
+        }
+      }
+    }
+  ]
+}

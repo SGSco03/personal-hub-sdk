@@ -1,0 +1,149 @@
+{
+  "title": "The token goes on every call; 401 means the connection is lost",
+  "spec": "§2.3, §3",
+  "connection": {
+    "baseUrl": "https://100.64.0.10:8443",
+    "token": "t0k3n",
+    "appId": "demo"
+  },
+  "steps": [
+    {
+      "call": "me",
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me",
+            "headers": {
+              "authorization": "Bearer t0k3n"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": "demo",
+              "name": "Demo",
+              "createdAt": 0,
+              "quotaBytes": 209715200,
+              "maxFileBytes": 104857600,
+              "maxVersions": 10,
+              "usedBytes": 0,
+              "fileCount": 0,
+              "recordCount": 0,
+              "clients": [
+                {
+                  "id": "c1",
+                  "name": "Brave",
+                  "createdAt": 0,
+                  "lastSeenAt": 0,
+                  "listening": false,
+                  "current": true
+                }
+              ],
+              "libraryQuotaBytes": 1073741824,
+              "libraryUsedBytes": 0,
+              "libraryCount": 0,
+              "protocol": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "id": "demo",
+          "protocol": 1,
+          "clients": [
+            {
+              "current": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "call": "me",
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": "demo",
+              "name": "Demo",
+              "createdAt": 0,
+              "quotaBytes": 209715200,
+              "maxFileBytes": 104857600,
+              "maxVersions": 10,
+              "usedBytes": 0,
+              "fileCount": 0,
+              "recordCount": 0,
+              "clients": [],
+              "libraryQuotaBytes": 1073741824,
+              "libraryUsedBytes": 0,
+              "libraryCount": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "id": "demo",
+          "protocol": 0
+        }
+      }
+    },
+    {
+      "call": "me",
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me"
+          },
+          "response": {
+            "status": 401,
+            "body": {
+              "error": "App no autorizada",
+              "code": "unauthorized"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "revoked",
+          "status": 401
+        },
+        "revoked": true
+      }
+    },
+    {
+      "call": "me",
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me"
+          },
+          "response": {
+            "status": 500,
+            "body": {
+              "error": "Error interno",
+              "code": "internal"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "server",
+          "status": 500,
+          "code": "internal"
+        }
+      }
+    }
+  ]
+}

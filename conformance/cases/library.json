@@ -1,0 +1,385 @@
+{
+  "title": "Library: paths, ranges, moves and tickets",
+  "spec": "§12",
+  "connection": {
+    "baseUrl": "https://100.64.0.10:8443",
+    "token": "t0k3n",
+    "appId": "demo"
+  },
+  "steps": [
+    {
+      "call": "library.list",
+      "args": {
+        "prefix": "Novelas/"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/library?prefix=Novelas%2F"
+          },
+          "response": {
+            "status": 200,
+            "body": [
+              {
+                "path": "Novelas/Tomo 1.epub",
+                "size": 4812330,
+                "sha256": "…",
+                "contentType": "application/epub+zip",
+                "rev": 2,
+                "createdAt": 0,
+                "updatedAt": 0,
+                "updatedBy": "PC"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "result": [
+          {
+            "path": "Novelas/Tomo 1.epub"
+          }
+        ]
+      }
+    },
+    {
+      "call": "library.read",
+      "args": {
+        "path": "Apuntes/Práctico 4.pdf",
+        "range": [
+          0,
+          65535
+        ]
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/library/Apuntes/Pr%C3%A1ctico%204.pdf",
+            "headers": {
+              "range": "bytes=0-65535"
+            }
+          },
+          "response": {
+            "status": 206,
+            "headers": {
+              "content-range": "bytes 0-4/2204118",
+              "content-type": "application/pdf",
+              "etag": "\"3\"",
+              "x-hub-rev": "3"
+            },
+            "body": {
+              "$base64": "JVBERi0="
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "status": 206,
+          "rev": 3,
+          "total": 2204118,
+          "range": [
+            0,
+            4
+          ],
+          "contentType": "application/pdf",
+          "bytes": {
+            "$base64": "JVBERi0="
+          }
+        }
+      }
+    },
+    {
+      "call": "library.read",
+      "args": {
+        "path": "a.pdf",
+        "suffix": 1024
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/library/a.pdf",
+            "headers": {
+              "range": "bytes=-1024"
+            }
+          },
+          "response": {
+            "status": 206,
+            "headers": {
+              "content-range": "bytes 9-9/10",
+              "x-hub-rev": "1"
+            },
+            "body": {
+              "$base64": "AA=="
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "status": 206,
+          "total": 10,
+          "range": [
+            9,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "call": "library.read",
+      "args": {
+        "path": "a.pdf",
+        "ifNoneMatch": 1
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/library/a.pdf",
+            "headers": {
+              "if-none-match": "\"1\""
+            }
+          },
+          "response": {
+            "status": 304,
+            "headers": {
+              "etag": "\"1\""
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "status": 304,
+          "rev": 1,
+          "bytes": null
+        }
+      }
+    },
+    {
+      "call": "library.put",
+      "args": {
+        "path": "Novelas/Tomo 1+2.epub",
+        "base64": "UEsDBA==",
+        "contentType": "application/epub+zip",
+        "ifNoneMatch": "*"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/v1/apps/me/library/Novelas/Tomo%201%2B2.epub",
+            "headers": {
+              "content-type": "application/octet-stream",
+              "x-hub-content-type": "application/epub+zip",
+              "if-none-match": "*"
+            },
+            "body": {
+              "$base64": "UEsDBA=="
+            }
+          },
+          "response": {
+            "status": 201,
+            "body": {
+              "path": "Novelas/Tomo 1+2.epub",
+              "size": 4812330,
+              "sha256": "…",
+              "contentType": "application/epub+zip",
+              "rev": 1,
+              "createdAt": 0,
+              "updatedAt": 0,
+              "updatedBy": "PC"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "rev": 1
+        }
+      }
+    },
+    {
+      "call": "library.put",
+      "args": {
+        "path": "x.pdf",
+        "base64": "AA=="
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/v1/apps/me/library/x.pdf"
+          },
+          "response": {
+            "status": 403,
+            "body": {
+              "error": "La biblioteca está desactivada",
+              "code": "library_disabled"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "libraryDisabled",
+          "status": 403
+        }
+      }
+    },
+    {
+      "call": "library.delete",
+      "args": {
+        "path": "Novelas",
+        "recursive": true
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/api/v1/apps/me/library/Novelas?recursive=1"
+          },
+          "response": {
+            "status": 204
+          }
+        }
+      ],
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "call": "library.move",
+      "args": {
+        "from": "Novelas",
+        "to": "Leídos"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/apps/me/library-move",
+            "body": {
+              "from": "Novelas",
+              "to": "Leídos",
+              "overwrite": false
+            }
+          },
+          "response": {
+            "status": 409,
+            "body": {
+              "error": "Ya existe",
+              "code": "exists"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "exists",
+          "status": 409
+        }
+      }
+    },
+    {
+      "call": "library.entries",
+      "args": {
+        "path": "Novelas/Tomo 1.epub"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/library-zip/Novelas/Tomo%201.epub"
+          },
+          "response": {
+            "status": 200,
+            "body": [
+              {
+                "name": "META-INF/container.xml",
+                "size": 250,
+                "compressedSize": 180,
+                "contentType": "application/xml"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "result": [
+          {
+            "name": "META-INF/container.xml"
+          }
+        ]
+      }
+    },
+    {
+      "call": "library.entry",
+      "args": {
+        "path": "Novelas/Tomo 1.epub",
+        "entry": "OEBPS/Text/ch 1.xhtml"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/library-zip/Novelas/Tomo%201.epub?entry=OEBPS%2FText%2Fch+1.xhtml"
+          },
+          "response": {
+            "status": 200,
+            "headers": {
+              "content-type": "application/xhtml+xml"
+            },
+            "body": {
+              "$text": "<html/>"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "bytes": {
+            "$text": "<html/>"
+          },
+          "contentType": "application/xhtml+xml"
+        }
+      }
+    },
+    {
+      "call": "library.ticket",
+      "args": {
+        "path": "Audio/Cap 1.m4b",
+        "ttlMinutes": 360
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/apps/me/library-ticket",
+            "body": {
+              "path": "Audio/Cap 1.m4b",
+              "ttlMinutes": 360
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "url": "/api/v1/apps/library-t/1.sig/demo/Audio/Cap%201.m4b",
+              "expiresAt": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "url": "https://100.64.0.10:8443/api/v1/apps/library-t/1.sig/demo/Audio/Cap%201.m4b",
+          "expiresAt": 1
+        }
+      }
+    }
+  ]
+}

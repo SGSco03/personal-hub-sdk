@@ -1,0 +1,86 @@
+{
+  "title": "Reading the pairing link",
+  "spec": "§2.1",
+  "connection": {
+    "baseUrl": "https://100.64.0.10:8443",
+    "token": "t0k3n",
+    "appId": "demo"
+  },
+  "steps": [
+    {
+      "call": "link.parse",
+      "args": {
+        "text": "hub://app?u=https://100.64.0.10:8443&c=731904&f=1f2de8e7880ad41962ba6a506ff1ec7f3dc14d748efd8bc5f4977060e9eb1393"
+      },
+      "expect": {
+        "result": {
+          "baseUrl": "https://100.64.0.10:8443",
+          "code": "731904",
+          "fingerprint": "1f2de8e7880ad41962ba6a506ff1ec7f3dc14d748efd8bc5f4977060e9eb1393"
+        }
+      }
+    },
+    {
+      "call": "link.parse",
+      "args": {
+        "text": "  HUB://app?u=https%3A%2F%2F100.64.0.10%3A8443%2F&c=731%20904&f=1F:2D:E8:E7:88:0A:D4:19:62:BA:6A:50:6F:F1:EC:7F:3D:C1:4D:74:8E:FD:8B:C5:F4:97:70:60:E9:EB:13:93  "
+      },
+      "expect": {
+        "result": {
+          "baseUrl": "https://100.64.0.10:8443",
+          "code": "731904",
+          "fingerprint": "1f2de8e7880ad41962ba6a506ff1ec7f3dc14d748efd8bc5f4977060e9eb1393"
+        }
+      }
+    },
+    {
+      "call": "link.parse",
+      "args": {
+        "text": "hub://app?u=http://100.64.0.10:8080&c=1&f=1f2de8e7880ad41962ba6a506ff1ec7f3dc14d748efd8bc5f4977060e9eb1393"
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "call": "link.parse",
+      "args": {
+        "text": "hub://app?u=https://100.64.0.10:8443&c=1&f=abc"
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "call": "link.parse",
+      "args": {
+        "text": "hub://app?u=https://100.64.0.10:8443&f=1f2de8e7880ad41962ba6a506ff1ec7f3dc14d748efd8bc5f4977060e9eb1393"
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "call": "link.parse",
+      "args": {
+        "text": "https://example.com/?u=https://100.64.0.10:8443&c=1&f=1f2de8e7880ad41962ba6a506ff1ec7f3dc14d748efd8bc5f4977060e9eb1393"
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "call": "link.parse",
+      "args": {
+        "text": "hub://app?u=https://100.64.0.10:8443/api/v1&c=1&f=1f2de8e7880ad41962ba6a506ff1ec7f3dc14d748efd8bc5f4977060e9eb1393"
+      },
+      "expect": {
+        "result": {
+          "baseUrl": "https://100.64.0.10:8443",
+          "code": "1",
+          "fingerprint": "1f2de8e7880ad41962ba6a506ff1ec7f3dc14d748efd8bc5f4977060e9eb1393"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "title": "activity.json is uploaded only when it changed",
+  "spec": "§13",
+  "connection": {
+    "baseUrl": "https://100.64.0.10:8443",
+    "token": "t0k3n",
+    "appId": "demo"
+  },
+  "steps": [
+    {
+      "call": "activity.publish",
+      "args": {
+        "text": "{\"day\":\"2026-12-17\"}",
+        "lastSent": null
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/v1/apps/me/files/activity.json",
+            "headers": {
+              "content-type": "application/json; charset=utf-8"
+            },
+            "body": {
+              "$text": "{\"day\":\"2026-12-17\"}"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "name": "activity.json",
+              "rev": 1,
+              "size": 7,
+              "sha256": "ab",
+              "updatedAt": 1764800300000,
+              "updatedBy": "Pixel 10",
+              "versions": 4
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "uploaded": true,
+          "sent": "{\"day\":\"2026-12-17\"}"
+        }
+      }
+    },
+    {
+      "call": "activity.publish",
+      "args": {
+        "text": "{\"day\":\"2026-12-17\"}",
+        "lastSent": "{\"day\":\"2026-12-17\"}"
+      },
+      "exchange": [],
+      "expect": {
+        "result": {
+          "uploaded": false,
+          "sent": "{\"day\":\"2026-12-17\"}"
+        }
+      }
+    }
+  ]
+}

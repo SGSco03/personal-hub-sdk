@@ -1,0 +1,220 @@
+{
+  "title": "Pairing: the CA is checked before anything else is sent",
+  "spec": "§2.2",
+  "connection": {
+    "baseUrl": "https://100.64.0.10:8443",
+    "token": "t0k3n",
+    "appId": "demo"
+  },
+  "steps": [
+    {
+      "call": "pairing.pair",
+      "args": {
+        "link": {
+          "baseUrl": "https://100.64.0.10:8443",
+          "code": "731904",
+          "fingerprint": "1f2de8e7880ad41962ba6a506ff1ec7f3dc14d748efd8bc5f4977060e9eb1393"
+        },
+        "app": {
+          "appId": "demo",
+          "appName": "Demo"
+        },
+        "deviceName": "Brave"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/tls/ca.crt"
+          },
+          "response": {
+            "status": 200,
+            "headers": {
+              "content-type": "application/x-pem-file"
+            },
+            "body": {
+              "$fixture": "test-ca.crt"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/apps/pair",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "code": "731904",
+              "appId": "demo",
+              "appName": "Demo",
+              "deviceName": "Brave"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "token": "t0k3n",
+              "app": {
+                "id": "demo",
+                "name": "Demo",
+                "createdAt": 0,
+                "quotaBytes": 209715200,
+                "maxFileBytes": 104857600,
+                "maxVersions": 10,
+                "usedBytes": 0,
+                "fileCount": 0,
+                "recordCount": 0,
+                "clients": [],
+                "libraryQuotaBytes": 1073741824,
+                "libraryUsedBytes": 0,
+                "libraryCount": 0,
+                "protocol": 1
+              },
+              "client": {
+                "id": "c1",
+                "name": "Brave",
+                "createdAt": 0,
+                "lastSeenAt": 0,
+                "listening": false,
+                "current": true
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "connection": {
+            "baseUrl": "https://100.64.0.10:8443",
+            "token": "t0k3n",
+            "fingerprint": "1f2de8e7880ad41962ba6a506ff1ec7f3dc14d748efd8bc5f4977060e9eb1393",
+            "appId": "demo",
+            "deviceName": "Brave",
+            "caPem": {
+              "$fixture": "test-ca.crt"
+            }
+          },
+          "app": {
+            "id": "demo"
+          },
+          "client": {
+            "id": "c1"
+          }
+        }
+      }
+    },
+    {
+      "call": "pairing.pair",
+      "args": {
+        "link": {
+          "baseUrl": "https://100.64.0.10:8443",
+          "code": "731904",
+          "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "app": {
+          "appId": "demo"
+        },
+        "deviceName": "Brave"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/tls/ca.crt"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "$fixture": "test-ca.crt"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "notYourHub"
+        }
+      }
+    },
+    {
+      "call": "pairing.pair",
+      "args": {
+        "link": {
+          "baseUrl": "https://100.64.0.10:8443",
+          "code": "731904",
+          "fingerprint": "1f2de8e7880ad41962ba6a506ff1ec7f3dc14d748efd8bc5f4977060e9eb1393"
+        },
+        "app": {
+          "appId": "demo"
+        },
+        "deviceName": "Brave"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/tls/ca.crt"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "$fixture": "test-ca.crt"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/apps/pair"
+          },
+          "response": {
+            "status": 403,
+            "body": {
+              "error": "Código incorrecto",
+              "code": "bad_code"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "badCode",
+          "status": 403,
+          "code": "bad_code"
+        }
+      }
+    },
+    {
+      "call": "pairing.pair",
+      "args": {
+        "link": {
+          "baseUrl": "https://100.64.0.10:8443",
+          "code": "731904",
+          "fingerprint": "1f2de8e7880ad41962ba6a506ff1ec7f3dc14d748efd8bc5f4977060e9eb1393"
+        },
+        "app": {
+          "appId": "demo"
+        },
+        "deviceName": "Brave"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/tls/ca.crt"
+          },
+          "response": {
+            "networkError": true
+          }
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "unreachable",
+          "status": 0
+        }
+      }
+    }
+  ]
+}

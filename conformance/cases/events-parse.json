@@ -1,0 +1,35 @@
+{
+  "title": "Reading the live channel",
+  "spec": "§6",
+  "connection": {
+    "baseUrl": "https://100.64.0.10:8443",
+    "token": "t0k3n",
+    "appId": "demo"
+  },
+  "steps": [
+    {
+      "call": "events.parse",
+      "args": {
+        "chunks": [
+          "id: 1\nevent: hello\ndata: {\"id\":1,\"type\":\"hello\",\"atMs\":1}\n\n: ping\n\nid: 2\nevent: app",
+          "data\ndata: {\"id\":2,\"type\":\"appdata\",\"atMs\":2,\"key\":\"file:config.json\",\"body\":\"5\"}\r\n\r\n",
+          "data: not json\n\n"
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "id": 1,
+            "type": "hello"
+          },
+          {
+            "id": 2,
+            "type": "appdata",
+            "key": "file:config.json",
+            "body": "5"
+          }
+        ]
+      }
+    }
+  ]
+}

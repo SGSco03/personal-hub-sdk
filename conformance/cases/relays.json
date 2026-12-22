@@ -1,0 +1,283 @@
+{
+  "title": "Relays: asking, approval and the service's answers",
+  "spec": "§11",
+  "connection": {
+    "baseUrl": "https://100.64.0.10:8443",
+    "token": "t0k3n",
+    "appId": "demo"
+  },
+  "steps": [
+    {
+      "call": "relays.request",
+      "args": {
+        "relay": {
+          "id": "mangaupdates",
+          "baseUrl": "https://api.mangaupdates.com",
+          "routes": [
+            {
+              "method": "GET",
+              "path": "/v1/series/{id}"
+            }
+          ],
+          "reason": "Series"
+        }
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/apps/me/relays",
+            "body": {
+              "id": "mangaupdates",
+              "baseUrl": "https://api.mangaupdates.com",
+              "routes": [
+                {
+                  "method": "GET",
+                  "path": "/v1/series/{id}"
+                }
+              ],
+              "reason": "Series"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "appId": "demo",
+              "id": "mangaupdates",
+              "baseUrl": "https://api.mangaupdates.com",
+              "routes": [
+                {
+                  "method": "GET",
+                  "path": "/v1/series/{id}"
+                }
+              ],
+              "minIntervalMs": 1000,
+              "cacheSeconds": 1800,
+              "status": "pending",
+              "requestedAt": 1,
+              "calls": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "call": "relays.list",
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/relays"
+          },
+          "response": {
+            "status": 200,
+            "body": [
+              {
+                "appId": "demo",
+                "id": "mangaupdates",
+                "baseUrl": "https://api.mangaupdates.com",
+                "routes": [
+                  {
+                    "method": "GET",
+                    "path": "/v1/series/{id}"
+                  }
+                ],
+                "minIntervalMs": 1000,
+                "cacheSeconds": 1800,
+                "status": "approved",
+                "requestedAt": 1,
+                "calls": 0
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "result": [
+          {
+            "status": "approved"
+          }
+        ]
+      }
+    },
+    {
+      "call": "relays.call",
+      "args": {
+        "id": "mangaupdates",
+        "method": "GET",
+        "path": "/v1/series/42"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/relay/mangaupdates/v1/series/42"
+          },
+          "response": {
+            "status": 403,
+            "body": {
+              "error": "Espera aprobación",
+              "code": "relay_pending"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "relayPending",
+          "status": 403
+        }
+      }
+    },
+    {
+      "call": "relays.call",
+      "args": {
+        "id": "mangaupdates",
+        "method": "GET",
+        "path": "v1/series/42"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/relay/mangaupdates/v1/series/42"
+          },
+          "response": {
+            "status": 200,
+            "headers": {
+              "x-upstream-status": "200",
+              "x-relay-cache": "hit",
+              "content-type": "application/json"
+            },
+            "body": {
+              "series_id": 42
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "status": 200,
+          "cache": "hit",
+          "bytes": {
+            "$json": {
+              "series_id": 42
+            }
+          }
+        }
+      }
+    },
+    {
+      "call": "relays.call",
+      "args": {
+        "id": "mangaupdates",
+        "method": "POST",
+        "path": "/v1/series/search",
+        "body": {
+          "search": "Berserk"
+        },
+        "query": {
+          "b": "2 3",
+          "a": "1"
+        }
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/apps/me/relay/mangaupdates/v1/series/search?b=2+3&a=1",
+            "body": {
+              "search": "Berserk"
+            }
+          },
+          "response": {
+            "status": 404,
+            "headers": {
+              "x-upstream-status": "404",
+              "x-relay-cache": "miss",
+              "content-type": "application/json"
+            },
+            "body": {
+              "reason": "none"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "status": 404,
+          "cache": "miss"
+        }
+      }
+    },
+    {
+      "call": "relays.call",
+      "args": {
+        "id": "mangaupdates",
+        "method": "GET",
+        "path": "/v1/series/1"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/relay/mangaupdates/v1/series/1"
+          },
+          "response": {
+            "status": 503,
+            "headers": {
+              "retry-after": "3600",
+              "x-upstream-status": "403",
+              "x-relay-cache": "miss"
+            },
+            "body": {
+              "error": "Pausa",
+              "code": "upstream_paused"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "paused",
+          "status": 503,
+          "retryAfterSec": 3600
+        }
+      }
+    },
+    {
+      "call": "relays.call",
+      "args": {
+        "id": "mangaupdates",
+        "method": "GET",
+        "path": "/v1/series/1"
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/relay/mangaupdates/v1/series/1"
+          },
+          "response": {
+            "status": 502,
+            "body": {
+              "error": "No se pudo llegar",
+              "code": "upstream_unreachable"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "error": {
+          "kind": "upstream",
+          "status": 502
+        }
+      }
+    }
+  ]
+}

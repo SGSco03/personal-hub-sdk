@@ -1,0 +1,198 @@
+{
+  "title": "RecordSync: first sync with a Hub settles each record by id",
+  "spec": "§5, ARCHITECTURE §4",
+  "connection": {
+    "baseUrl": "https://100.64.0.10:8443",
+    "token": "t0k3n",
+    "appId": "demo"
+  },
+  "steps": [
+    {
+      "call": "sync",
+      "args": {
+        "hub": "https://100.64.0.10:8443",
+        "state": null,
+        "now": 1000,
+        "store": {
+          "collections": [
+            "notes"
+          ],
+          "data": [
+            {
+              "collection": "notes",
+              "id": "a",
+              "data": {
+                "t": "mine",
+                "updatedAt": 5
+              }
+            },
+            {
+              "collection": "notes",
+              "id": "b",
+              "data": {
+                "t": "new"
+              }
+            }
+          ],
+          "rows": []
+        }
+      },
+      "exchange": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/v1/apps/me/records?since=0&limit=1000"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "cursor": 11,
+              "full": true,
+              "more": false,
+              "records": [
+                {
+                  "collection": "notes",
+                  "id": "a",
+                  "rev": 10,
+                  "data": {
+                    "t": "theirs",
+                    "updatedAt": 3
+                  },
+                  "deleted": false,
+                  "updatedAt": 3
+                },
+                {
+                  "collection": "notes",
+                  "id": "c",
+                  "rev": 11,
+                  "data": {
+                    "t": "other"
+                  },
+                  "deleted": false,
+                  "updatedAt": 4
+                },
+                {
+                  "collection": "other",
+                  "id": "x",
+                  "rev": 9,
+                  "data": {
+                    "t": "ignored"
+                  },
+                  "deleted": false,
+                  "updatedAt": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/apps/me/records",
+            "body": {
+              "changes": [
+                {
+                  "collection": "notes",
+                  "id": "a",
+                  "baseRev": 10,
+                  "data": {
+                    "t": "mine",
+                    "updatedAt": 5
+                  }
+                },
+                {
+                  "collection": "notes",
+                  "id": "b",
+                  "baseRev": 0,
+                  "data": {
+                    "t": "new"
+                  }
+                }
+              ],
+              "force": false
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "applied": [
+                {
+                  "collection": "notes",
+                  "id": "a",
+                  "rev": 12
+                },
+                {
+                  "collection": "notes",
+                  "id": "b",
+                  "rev": 13
+                }
+              ],
+              "conflicts": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": {
+          "pushed": 2,
+          "pulled": 1,
+          "first": true
+        },
+        "state": {
+          "hub": "https://100.64.0.10:8443",
+          "cursor": 11,
+          "lastSyncAt": 1000
+        },
+        "store": {
+          "data": [
+            {
+              "collection": "notes",
+              "id": "a",
+              "data": {
+                "t": "mine",
+                "updatedAt": 5
+              }
+            },
+            {
+              "collection": "notes",
+              "id": "b",
+              "data": {
+                "t": "new"
+              }
+            },
+            {
+              "collection": "notes",
+              "id": "c",
+              "data": {
+                "t": "other"
+              }
+            }
+          ],
+          "rows": [
+            {
+              "collection": "notes",
+              "id": "a",
+              "rev": 12,
+              "dirty": false,
+              "gone": false
+            },
+            {
+              "collection": "notes",
+              "id": "b",
+              "rev": 13,
+              "dirty": false,
+              "gone": false
+            },
+            {
+              "collection": "notes",
+              "id": "c",
+              "rev": 11,
+              "dirty": false,
+              "gone": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
