@@ -28,7 +28,7 @@ as the work it describes.
    - [x] Real transport and pinning tested against a local HTTPS server with a made-up CA (`0b8cb7f`)
 4. [x] **CI**: both clients, `ci-logs` (with the Kotlin totals), purge-artifacts (`b5d1c99`)
 5. [x] **1.0**: version 1.0.0 (`f22989a`); the Hub's `docs/APPS.md` points here (Hub 2.21). Tag `v1.0.0`: by the user
-6. [~] **Apps** (on 1.1.0 or 1.0.0): GAPT, Books Center, Soma, Samt, Mant done; Bong pending (its extension has no build step)
+6. [x] **Apps** (on 1.1.0 or 1.0.0): GAPT, Books Center, Soma, Samt, Mant and Bong done (Bong bundles the TS client with esbuild)
     (each in its own repository): GAPT, Books Center, Mant, Samt, Soma
 
 ## Log
