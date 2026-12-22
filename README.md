@@ -51,7 +51,7 @@ Design and reasons: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ```kotlin
 val link = HubLink.parse(scanned) ?: return showError("That's not a Hub link")
-val paired = HubPairing.pair(link, AppIdentity("books", "Books Center"), deviceName = "Boox")
+val paired = HubPairing.pair(link, AppIdentity("books", "Books Center"), deviceName = "Tablet")
 store(paired.connection)                      // HubSdkJson.encodeToString(paired.connection)
 
 val hub = HubClient(connection) { markDisconnected() }   // trusts only the Hub's CA

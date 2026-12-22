@@ -33,7 +33,7 @@ For big things the app **reads** rather than syncs, such as books, PDFs, comics 
 ## 2. Connecting an app (pairing)
 
 ### 2.1 What the user does
-1. In the Hub (web panel → **Apps**, or the Pixel app → **More → Apps**), tap **Conectar app**.
+1. In the Hub (web panel → **Apps**, or the Hub's phone app → **More → Apps**), tap **Conectar app**.
 2. The Hub shows a 6-digit code, a QR code and a **connection link** that is valid for 10 minutes and single use:
    ```
    hub://app?u=https%3A%2F%2F100.88.14.7%3A8443&c=731904&f=4fa19c227be0…(64 hex chars)
@@ -57,7 +57,7 @@ Normal hostname verification works afterwards: the server certificate lists the 
 POST {u}/api/v1/apps/pair
 Content-Type: application/json
 
-{ "code": "731904", "appId": "conservative-overload", "appName": "conservativeOverload", "deviceName": "Pixel 10" }
+{ "code": "731904", "appId": "conservative-overload", "appName": "conservativeOverload", "deviceName": "Phone" }
 ```
 - `appId` is **fixed in your app's code**. It must match `^[a-z0-9][a-z0-9-]{0,39}$`, and `me`, `pair` and `pairing-code` are reserved. Every device that pairs with the same `appId` shares the same space. The space is created on first pairing.
 - `appName` is the display name and `deviceName` is shown in the Hub. Both are optional.
@@ -67,7 +67,7 @@ Response `200`:
 {
   "token": "9f3c…(64 hex)",
   "app":   { "id": "conservative-overload", "name": "conservativeOverload", "quotaBytes": 209715200, "maxFileBytes": 104857600, "maxVersions": 10, "usedBytes": 0, "fileCount": 0, "recordCount": 0, "clients": [ … ], "createdAt": 0 },
-  "client":{ "id": "…", "name": "Pixel 10", "createdAt": 0, "lastSeenAt": 0, "listening": false, "current": true }
+  "client":{ "id": "…", "name": "Phone", "createdAt": 0, "lastSeenAt": 0, "listening": false, "current": true }
 }
 ```
 Errors:
@@ -170,7 +170,7 @@ Responses:
 - `412`: the precondition failed. Nothing was written. The body tells you what the server has now:
   ```json
   { "error": "El archivo cambió en el servidor (otro dispositivo lo modificó)", "code": "conflict",
-    "current": { "name": "config.json", "rev": 4, "size": 2301, "sha256": "…", "updatedAt": 1764800300000, "updatedBy": "Pixel 10", "versions": 4 } }
+    "current": { "name": "config.json", "rev": 4, "size": 2301, "sha256": "…", "updatedAt": 1764800300000, "updatedBy": "Phone", "versions": 4 } }
   ```
   `current` is `null` if the file doesn't exist.
 - `413` or `507`: see the error table in section 3.
@@ -185,7 +185,7 @@ Deleting removes the file and all of its versions.
 
 ### 4.5 Versions (read-only for apps)
 ```http
-GET /files/training.db/versions          → 200 [ { "rev": 14, "size": …, "sha256": …, "updatedAt": …, "updatedBy": "Pixel 10" }, … ]   (newest first)
+GET /files/training.db/versions          → 200 [ { "rev": 14, "size": …, "sha256": …, "updatedAt": …, "updatedBy": "Phone" }, … ]   (newest first)
 GET /files/training.db/versions/12       → 200 <bytes of rev 12>
 ```
 Restoring a version is done by the user in the Hub: it is saved as a **new** revision, so the app simply sees the file change. An app can also "restore" by itself by downloading an old version and `PUT`ting it.
@@ -569,7 +569,7 @@ AppLibraryMove  { from, to, overwrite = false }
 AppLibraryTicketRequest { path, ttlMinutes = 360 }  →  AppLibraryTicket { url, expiresAt }
 AppLibraryConflict { error, code: "conflict", current: AppLibraryItem? }
 ```
-`GET /me` returns the app's `AppSummary`, with `current: true` on this device's client. It is useful for showing "connected to Hub as Pixel 10".
+`GET /me` returns the app's `AppSummary`, with `current: true` on this device's client. It is useful for showing "connected to Hub as Phone".
 
 `protocol` (Hub 2.21+; missing on older Hubs) is the version of this contract the Hub speaks: **1**. Additions that old clients can ignore (a new field, a new route) don't change it; a change that old clients would get wrong does, and is described here first.
 
@@ -611,7 +611,7 @@ Response: the relay with its `status`: `pending`, `approved` or `denied`.
 - `baseUrl`: `https://` plus a public domain name, with no path (`https://api.example.com`). No IP addresses, no `localhost`, `.local`, `.lan`, `.internal`, `.ts.net`…
 - `routes`: 1 to 20. `GET` or `POST`, and a path whose segments are fixed (`A–Z a–z 0–9 . _ ~ -`) or a whole-segment parameter (`{id}`). A parameter matches one segment of the same characters (no `/`, `%`, `.` or `..`).
 - `minIntervalMs`: at least 500 (default 1000). `cacheSeconds`: 0 to 86 400 (default 1800).
-- When an app asks, the Hub's devices get a notification ("Mant quiere consultar api.mangaupdates.com") and the request shows up at the top of **Apps** in the panel and the Pixel, with the routes and limits. The user can switch an approved relay off later, or delete it.
+- When an app asks, the Hub's devices get a notification ("Mant quiere consultar api.mangaupdates.com") and the request shows up at the top of **Apps** in the panel and the phone app, with the routes and limits. The user can switch an approved relay off later, or delete it.
 - `GET /relays` lists the app's relays with their status.
 
 ### 11.2 Use it
@@ -835,7 +835,7 @@ Content-Type: application/json
 { …the app's own summary… }
 ```
 
-- **The format is the app's own.** The Hub stores the file as it is. Since v2.17 the Hub's server turns it into a card for the panel and the Pixel, with one adapter per known app (13.1); any other JSON is shown as a list of key → value rows, so a new app appears right away and gets its own card later. The app never sends layout, only its data.
+- **The format is the app's own.** The Hub stores the file as it is. Since v2.17 the Hub's server turns it into a card for the panel and the phone app, with one adapter per known app (13.1); any other JSON is shown as a list of key → value rows, so a new app appears right away and gets its own card later. The app never sends layout, only its data.
 - **Up to 64 KB.** A bigger file, or one that isn't valid JSON, shows an error on its card.
 - **Include the week** as `weekStart` (or `week.start`), as `YYYY-MM-DD` for its Monday. When the file is from another week, the card says so instead of passing it off as this week's.
 - **Write only what was done, never when you wrote it.** Then uploading the same week twice gives identical bytes, and the Hub keeps a single version (section 4: identical content creates no new revision).
@@ -903,5 +903,5 @@ Whole minutes. `days` goes from Monday up to `day`, with the minutes per platfor
 ```
 `type` is `load` or `deload`. `target` can be fractional (0.5 means every other week), and `cycleWeek` and `cycleLength` are optional.
 
-The Hub picks the adapter by the app's `appId` first and, if that adapter doesn't recognize the JSON (or there is none), by the **shape** of the JSON. Keep these fields as they are; adding fields is fine. For a new app, describe its format here and write its adapter in the Hub repo, in `extensions/<appId>/server/` (see `extensions/README.md`): the panel and the Pixel need no changes.
+The Hub picks the adapter by the app's `appId` first and, if that adapter doesn't recognize the JSON (or there is none), by the **shape** of the JSON. Keep these fields as they are; adding fields is fine. For a new app, describe its format here and write its adapter in the Hub repo, in `extensions/<appId>/server/` (see `extensions/README.md`): the panel and the phone app need no changes.
 
