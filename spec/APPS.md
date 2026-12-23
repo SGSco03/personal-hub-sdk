@@ -93,7 +93,7 @@ Each device gets its own token, and the user can revoke them one by one from the
 
 - **Base path:** `{baseUrl}/api/v1/apps/me`. All routes below are relative to it.
 - **JSON** is UTF-8. Unknown fields may appear in responses at any time, so ignore them.
-- **Errors** always return `{"error": "<message, in Spanish>", "code": "<machine code>"}`:
+- **Errors** always return `{"error": "<message, in English (in Spanish before Hub 2.22)>", "code": "<machine code>"}`:
 
 | HTTP | `code` | Meaning |
 |---|---|---|

@@ -12,6 +12,6 @@ export {
 export * from './types';
 
 /** Version of this SDK (version.properties). */
-export const SDK_VERSION = '1.1.0';
+export const SDK_VERSION = '1.2.0';
 /** Version of the Hub's app protocol this SDK speaks (spec/APPS.md). */
 export const PROTOCOL = 1;

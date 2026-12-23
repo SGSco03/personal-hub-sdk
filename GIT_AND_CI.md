@@ -29,6 +29,9 @@ below keep the general rules, but in practice a "release" is a `vX.Y.Z` tag.
 - Small things (a text, a one-line fix) can go straight to `main`.
 - Big things go in `dev/<topic>` and land on `main` **as a single commit** (`git merge --squash`),
   with a message that explains the whole change. The "WIP" commits stay on the work branch.
+- **Push the work branch often**: after every finished task and before anything long or risky.
+  A session can end at any moment and its working copy with it; only what's pushed survives.
+  `docs/PROGRESS.md` goes in the same commits (`CLAUDE.md`, progress log).
 - After merging, **delete the work branch** (`git push origin --delete dev/<topic>`).
 - `main`'s history is never rewritten (`push --force`), except to remove a secret (section 5).
 
@@ -226,7 +229,7 @@ fail, and so do the builds that depend on them. Rules:
 **Before merging into `main`**
 - [ ] CI green on the work branch.
 - [ ] Version bumped if something new is published.
-- [ ] Docs up to date.
+- [ ] Docs up to date, `docs/PROGRESS.md` included.
 - [ ] `merge --squash` with a message that explains the whole change. The work branch is deleted.
 
 **When starting a project**

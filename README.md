@@ -59,6 +59,12 @@ val sync = RecordSync(hub.records, myRecordStore)
 syncState = sync.sync(connection.baseUrl, syncState).state
 hub.activity.publish(activityJson, lastSent)
 scope.launch { hub.events({ if (it.key == "records") requestSync() }, onOpen = ::requestSync) }
+
+// Keeping the token: sealed with a key the Android Keystore never hands out (1.2.0).
+val sealer = TokenSealing.androidKeystore()
+prefs.token = sealer.seal(paired.connection.token)
+val stored = TokenSealing.read(prefs.token, sealer)   // null: not paired (or the Keystore lost the key)
+if (stored?.needsReseal == true) prefs.token = sealer.seal(stored.token)   // a plain one from before
 ```
 
 ### TypeScript

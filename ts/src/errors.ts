@@ -43,7 +43,7 @@ export class HubError extends Error {
     readonly status = 0,
     /** The Hub's machine code (`quota`, `conflict`…), if it sent one. */
     readonly code: string | null = null,
-    /** The Hub's message (in Spanish) or a description of what failed. */
+    /** The Hub's message (in English since Hub 2.22) or a description of what failed. */
     message: string = kind,
     /** On `conflict`: what the Hub has now (file info, library item), or null if it doesn't exist. */
     readonly current: unknown = undefined,

@@ -91,6 +91,21 @@ The same engine the apps had, made generic:
 - Default `MergePolicy`: newest wins, by the record's `updatedAt` field if it has one, otherwise by
   when it changed locally / on the Hub.
 
+## 4b. Keeping the token (1.2.0)
+
+The token is the app's key to its space on the Hub, so it isn't kept in plain text:
+
+- `TokenSealer` with `AesGcmSealer` (AES-256-GCM, a random IV per seal). The text is
+  `sealed:v1:` + base64(IV + ciphertext + tag); the prefix tells it apart from a plain token saved by an
+  app before 1.2.0, which `TokenSealing.read` still returns, flagged `needsReseal`.
+- `TokenSealing.androidKeystore()` takes the key from the Android Keystore (created the first time,
+  never exported). The SDK is a plain JVM library, so it reaches the Android key spec by name; on the
+  JVM it fails instead of sealing with anything else.
+- A sealed token that can't be opened (the Keystore loses keys after some system updates) reads as
+  "not paired": the user pairs again, and the app's data isn't touched.
+- Browsers have no keystore: the TypeScript client leaves the token in the extension's storage, which
+  only the extension can read.
+
 ## 5. Conformance
 
 `conformance/cases/*.json` describe behaviours without a language: the calls an app makes, each HTTP

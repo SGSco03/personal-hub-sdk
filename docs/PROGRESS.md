@@ -5,12 +5,14 @@ as the work it describes.
 
 ## Now
 
-- **Branch:** `main` (no work branch).
-- **In progress:** nothing. 1.1.0 is on `main`.
-- **Next step:** milestone 6, the apps, each in its own repository. Here, only fixes that a migration
-  turns up (with a conformance case, in both clients).
+- **Branch:** `main` (1.2.0 squashed from `dev/sealed-token`).
+- **In progress:** the cleanup round of 2026-12-22 (the Hub's `docs/PROGRESS.md` has the whole plan):
+  - [x] 1.2.0: `TokenSealing` (sealed token, Android Keystore) with tests
+  - [x] CI green, squash to `main`; `release.yml` tags `v1.2.0`
+  - [ ] 1.3.0: the shared record store (Kotlin and TS)
+- **Next step:** 1.3.0, the shared record store: `RecordCache` (Kotlin) with file and memory storage, the same in TS over IndexedDB, conformance-style tests, on `dev/record-cache`.
 - **Blocked on the user:**
-  - Deleting the branch `dev/v1` (`git push origin --delete dev/v1`): this session can't delete branches.
+  - Deleting the branches `dev/v1` and `dev/sealed-token` (`git push origin --delete <branch>`): this session can't delete branches.
 
 ## Milestones
 
@@ -35,6 +37,7 @@ as the work it describes.
 
 Newest first: date · what changed · commit · CI.
 
+- 2026-12-23 · 1.2.0: `TokenSealing` (sealed token with the Android Keystore, plain tokens read and flagged); error messages are English since Hub 2.22 · squash of `dev/sealed-token` · green on the branch
 - 2026-12-22 · The Hub's screen names in English (Hub 2.22), and the conformance cases' example messages and paths in English · — · —
 - 2026-12-22 · Tags and releases `v1.0.0`, `v1.0.1`, `v1.1.0` (release.yml, run by hand) · `f22989a` `f628017` `eee9dda` · —
 - 2026-12-22 · `release.yml`: tags and releases each version when version.properties changes on main · `main` · —
