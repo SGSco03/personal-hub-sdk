@@ -633,7 +633,7 @@ For example `GET /relay/mangaupdates/v1/series/42` → `GET https://api.mangaupd
 
 ### 11.3 The old MangaUpdates routes (Mant)
 
-Before v2.18 the Hub had two fixed MangaUpdates queries, with no approval. They still work, through the same engine, until Mant moves to the relay above; then they will be removed:
+From v2.8 to v2.23 the Hub had two fixed MangaUpdates queries for Mant, with no approval (through the same engine since v2.18). **Hub 2.24 removes them**: Mant 0.3.3 (Android) and 0.7.3 (extension) ask for the `mangaupdates` relay above instead, and fall back to these only while it waits for approval, on a Hub that still has them:
 
 ```http
 POST /mangaupdates/series/search          ← only search, page (1–10), perpage (1–25) and type (up to 5) are forwarded
