@@ -106,6 +106,14 @@ The token is the app's key to its space on the Hub, so it isn't kept in plain te
 - Browsers have no keystore: the TypeScript client leaves the token in the extension's storage, which
   only the extension can read.
 
+## 4c. No shared record store (decided 2026-12-23)
+
+Each app keeps its own local store and its own small adapter to `RecordStore`, and the SDK doesn't offer
+one. GAPT, Mant and Samt keep very similar stores on Android, but the apps are meant to change
+independently, and on the extensions each one keeps its own IndexedDB tables with the indexes its
+screens read. The rules that must be the same everywhere (revisions, conflicts, deletions) already
+live in the SDK's sync engine; what stays in the apps is storage.
+
 ## 5. Conformance
 
 `conformance/cases/*.json` describe behaviours without a language: the calls an app makes, each HTTP
