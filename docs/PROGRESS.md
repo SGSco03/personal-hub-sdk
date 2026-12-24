@@ -6,12 +6,12 @@ as the work it describes.
 ## Now
 
 - **Branch:** `main`.
-- **In progress:** 2.0.0, `TokenSealing.read` and `StoredToken` removed (every app keeps its token sealed
+- **Done:** 2.0.0, `TokenSealing.read` and `StoredToken` removed (every app keeps its token sealed
   and opens it with `TokenSealer.open`).
   - [x] 2.0.0 with tests and docs; CI green on `dev/2.0` (`3388b2d`)
   - [x] Squash to `main`; `release.yml` tags `v2.0.0`
-  - [ ] Apps on 2.0.0: GAPT, Mant, Samt (from 1.2.0), Books Center, Soma, Bong (from 1.1.0)
-- **Next step:** move each app's `hub-sdk` submodule to `v2.0.0` (in its own repository).
+  - [x] Apps on 2.0.0: GAPT, Mant, Samt (from 1.2.0), Books Center, Soma, Bong (from 1.1.0), each green on its `dev/sdk-2`
+- **Next step:** none. New work starts a new plan here.
 - **Blocked on the user:**
   - Deleting the branches `dev/v1`, `dev/sealed-token` and `dev/2.0` (`git push origin --delete <branch>`): this session can't delete branches.
 
@@ -31,13 +31,14 @@ as the work it describes.
    - [x] Real transport and pinning tested against a local HTTPS server with a made-up CA (`0b8cb7f`)
 4. [x] **CI**: both clients, `ci-logs` (with the Kotlin totals), purge-artifacts (`b5d1c99`)
 5. [x] **1.0**: version 1.0.0 (`f22989a`); the Hub's `docs/APPS.md` points here (Hub 2.21). Tag `v1.0.0`: by the user
-6. [x] **Apps** (on 1.1.0 or 1.0.0): GAPT, Books Center, Soma, Samt, Mant and Bong done (Bong bundles the TS client with esbuild)
+6. [x] **Apps** (all on 2.0.0 since 2026-12-24): GAPT, Books Center, Soma, Samt, Mant and Bong done (Bong bundles the TS client with esbuild)
     (each in its own repository): GAPT, Books Center, Mant, Samt, Soma
 
 ## Log
 
 Newest first: date · what changed · commit · CI.
 
+- 2026-12-24 · Every app on 2.0.0 (GAPT, Mant, Samt, Books Center, Soma, Bong) · — · green in each app
 - 2026-12-24 · 2.0.0: `TokenSealing.read` and `StoredToken` removed; README pins `v2.0.0` · `3388b2d` · green
 - 2026-12-23 · The shared record store (cleanup round, item 9) is dropped: each app keeps its own store, on purpose · — · docs only
 - 2026-12-23 · 1.2.0: `TokenSealing` (sealed token with the Android Keystore, plain tokens read and flagged); error messages are English since Hub 2.22 · squash of `dev/sealed-token` · green on the branch
