@@ -7,7 +7,7 @@ The Hub is a personal server: each app that connects gets its own isolated space
 files, synced records, a library of large files, live events, relays to internet services, and an
 activity summary. The contract is [`spec/APPS.md`](spec/APPS.md).
 
-> Version **1.0.0**, protocol 1 (Hub 2.21). Where the work stands: [`docs/PROGRESS.md`](docs/PROGRESS.md).
+> Version **2.0.0**, protocol 1 (Hub 2.21). Where the work stands: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Use it in an app
 
@@ -15,8 +15,8 @@ Add this repository as a submodule pinned to a tag:
 
 ```bash
 git submodule add https://github.com/SGSco03/personal-hub-sdk hub-sdk
-git -C hub-sdk checkout v1.0.0
-git add hub-sdk .gitmodules && git commit -m "Add the Personal Hub SDK 1.0.0"
+git -C hub-sdk checkout v2.0.0
+git add hub-sdk .gitmodules && git commit -m "Add the Personal Hub SDK 2.0.0"
 ```
 
 CI checks it out with `actions/checkout` and `submodules: true` (no token needed: it's public).
@@ -60,11 +60,10 @@ syncState = sync.sync(connection.baseUrl, syncState).state
 hub.activity.publish(activityJson, lastSent)
 scope.launch { hub.events({ if (it.key == "records") requestSync() }, onOpen = ::requestSync) }
 
-// Keeping the token: sealed with a key the Android Keystore never hands out (1.2.0).
+// Keeping the token: sealed with a key the Android Keystore never hands out.
 val sealer = TokenSealing.androidKeystore()
 prefs.token = sealer.seal(paired.connection.token)
-val stored = TokenSealing.read(prefs.token, sealer)   // null: not paired (or the Keystore lost the key)
-if (stored?.needsReseal == true) prefs.token = sealer.seal(stored.token)   // a plain one from before
+val token = runCatching { sealer.open(prefs.token) }.getOrNull()   // null: not paired (or the Keystore lost the key)
 ```
 
 ### TypeScript

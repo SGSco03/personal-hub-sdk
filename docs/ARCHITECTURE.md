@@ -91,13 +91,14 @@ The same engine the apps had, made generic:
 - Default `MergePolicy`: newest wins, by the record's `updatedAt` field if it has one, otherwise by
   when it changed locally / on the Hub.
 
-## 4b. Keeping the token (1.2.0)
+## 4b. Keeping the token
 
 The token is the app's key to its space on the Hub, so it isn't kept in plain text:
 
 - `TokenSealer` with `AesGcmSealer` (AES-256-GCM, a random IV per seal). The text is
-  `sealed:v1:` + base64(IV + ciphertext + tag); the prefix tells it apart from a plain token saved by an
-  app before 1.2.0, which `TokenSealing.read` still returns, flagged `needsReseal`.
+  `sealed:v1:` + base64(IV + ciphertext + tag); the prefix names the format. Every app keeps it sealed
+  from the start: 2.0.0 dropped `TokenSealing.read`, which also took the plain tokens apps saved before
+  1.2.0.
 - `TokenSealing.androidKeystore()` takes the key from the Android Keystore (created the first time,
   never exported). The SDK is a plain JVM library, so it reaches the Android key spec by name; on the
   JVM it fails instead of sealing with anything else.

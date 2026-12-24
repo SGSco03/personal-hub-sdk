@@ -21,7 +21,7 @@ interface TokenSealer {
 
 /**
  * AES-256-GCM with the key [key] gives. The sealed text is `"sealed:v1:"` + base64(IV + ciphertext + tag):
- * the prefix tells it apart from a plain token saved by an app before it sealed them.
+ * the prefix names the format, so a later one can be told apart.
  */
 class AesGcmSealer(private val key: () -> SecretKey) : TokenSealer {
     override fun seal(token: String): String {
@@ -60,18 +60,6 @@ object TokenSealing {
      */
     fun androidKeystore(alias: String = DEFAULT_ALIAS): TokenSealer = AesGcmSealer { androidKeystoreKey(alias) }
 
-    /**
-     * Reads what an app stored: a sealed token is opened; a plain one (saved before the app sealed
-     * them) is returned as it is, with [StoredToken.needsReseal] so the app saves it sealed.
-     * Something that can't be opened (the Keystore lost the key after a system update, say) gives null:
-     * the app treats it as not paired, and the user pairs again.
-     */
-    fun read(stored: String?, sealer: TokenSealer): StoredToken? {
-        if (stored.isNullOrEmpty()) return null
-        if (!stored.startsWith(AesGcmSealer.PREFIX)) return StoredToken(stored, needsReseal = true)
-        return runCatching { StoredToken(sealer.open(stored), needsReseal = false) }.getOrNull()
-    }
-
     private fun androidKeystoreKey(alias: String): SecretKey {
         val store = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
         (store.getKey(alias, null) as? SecretKey)?.let { return it }
@@ -95,5 +83,3 @@ object TokenSealing {
     private const val PURPOSE_DECRYPT = 2
 }
 
-/** A token read back from storage. [needsReseal]: it was stored in plain text; save it sealed. */
-data class StoredToken(val token: String, val needsReseal: Boolean)

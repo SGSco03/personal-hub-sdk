@@ -6,13 +6,14 @@ as the work it describes.
 ## Now
 
 - **Branch:** `main`.
-- **In progress:** nothing. The cleanup round of 2026-12-22 is done here:
-  - [x] 1.2.0: `TokenSealing` (sealed token, Android Keystore) with tests
-  - [x] CI green, squash to `main`; `release.yml` tags `v1.2.0`
-  - ~~1.3.0: the shared record store~~: dropped (ARCHITECTURE §4c)
-- **Next step:** none. New work starts a new plan here.
+- **In progress:** 2.0.0, `TokenSealing.read` and `StoredToken` removed (every app keeps its token sealed
+  and opens it with `TokenSealer.open`).
+  - [x] 2.0.0 with tests and docs; CI green on `dev/2.0` (`3388b2d`)
+  - [x] Squash to `main`; `release.yml` tags `v2.0.0`
+  - [ ] Apps on 2.0.0: GAPT, Mant, Samt (from 1.2.0), Books Center, Soma, Bong (from 1.1.0)
+- **Next step:** move each app's `hub-sdk` submodule to `v2.0.0` (in its own repository).
 - **Blocked on the user:**
-  - Deleting the branches `dev/v1` and `dev/sealed-token` (`git push origin --delete <branch>`): this session can't delete branches.
+  - Deleting the branches `dev/v1`, `dev/sealed-token` and `dev/2.0` (`git push origin --delete <branch>`): this session can't delete branches.
 
 ## Milestones
 
@@ -37,6 +38,7 @@ as the work it describes.
 
 Newest first: date · what changed · commit · CI.
 
+- 2026-12-24 · 2.0.0: `TokenSealing.read` and `StoredToken` removed; README pins `v2.0.0` · `3388b2d` · green
 - 2026-12-23 · The shared record store (cleanup round, item 9) is dropped: each app keeps its own store, on purpose · — · docs only
 - 2026-12-23 · 1.2.0: `TokenSealing` (sealed token with the Android Keystore, plain tokens read and flagged); error messages are English since Hub 2.22 · squash of `dev/sealed-token` · green on the branch
 - 2026-12-22 · The Hub's screen names in English (Hub 2.22), and the conformance cases' example messages and paths in English · — · —

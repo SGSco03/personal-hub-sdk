@@ -3,7 +3,6 @@ package dev.personalhub.sdk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,17 +38,6 @@ class TokenSealingTest {
         val tampered = sealed.dropLast(1) + (if (last == 'A') 'B' else 'A')
         assertThrows(Exception::class.java) { sealer.open(tampered) }
         assertThrows(IllegalArgumentException::class.java) { sealer.open(token) }
-    }
-
-    @Test
-    fun readsSealedPlainAndBrokenValues() {
-        assertEquals(StoredToken(token, needsReseal = false), TokenSealing.read(sealer.seal(token), sealer))
-        // Saved in plain text by an app before 1.2.0: still read, and flagged to be saved sealed.
-        assertEquals(StoredToken(token, needsReseal = true), TokenSealing.read(token, sealer))
-        // The key is gone (another key now): not paired any more, instead of a crash.
-        assertNull(TokenSealing.read(AesGcmSealer { newKey() }.seal(token), sealer))
-        assertNull(TokenSealing.read("", sealer))
-        assertNull(TokenSealing.read(null, sealer))
     }
 
     @Test
