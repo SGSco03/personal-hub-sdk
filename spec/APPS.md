@@ -631,16 +631,6 @@ For example `GET /relay/mangaupdates/v1/series/42` → `GET https://api.mangaupd
 - `502 upstream_unreachable`: the Hub couldn't reach the service (no internet). This does not pause anything. `502 upstream_too_large`: the answer was over 2 MB.
 - No redirects are followed. The Hub only queries when an app asks; there is no background polling.
 
-### 11.3 The old MangaUpdates routes (Mant)
-
-From v2.8 to v2.23 the Hub had two fixed MangaUpdates queries for Mant, with no approval (through the same engine since v2.18). **Hub 2.24 removes them**: Mant 0.3.3 (Android) and 0.7.3 (extension) ask for the `mangaupdates` relay above instead, and fall back to these only while it waits for approval, on a Hub that still has them:
-
-```http
-POST /mangaupdates/series/search          ← only search, page (1–10), perpage (1–25) and type (up to 5) are forwarded
-GET  /mangaupdates/series/{id}
-```
-Same rules: one query per second, 30-minute cache, pause on refusals.
-
 A browser extension can't pin the CA the way an Android app does (section 2.2). For the extension to reach `https://<tailscale-ip>:8443`, the PC must trust the Hub's CA, as it does for the web panel. The CA is name-constrained to the Tailscale ranges, so trusting it doesn't let it vouch for other sites.
 
 ---
@@ -835,7 +825,7 @@ Content-Type: application/json
 { …the app's own summary… }
 ```
 
-- **The format is the app's own.** The Hub stores the file as it is. Since v2.17 the Hub's server turns it into a card for the panel and the phone app, with one adapter per known app (13.1); any other JSON is shown as a list of key → value rows, so a new app appears right away and gets its own card later. The app never sends layout, only its data.
+- **The format is the app's own.** The Hub stores the file as it is. The Hub's server turns it into a card for the panel and the phone app, with one adapter per known app (13.1); any other JSON is shown as a list of key → value rows, so a new app appears right away and gets its own card later. The app never sends layout, only its data.
 - **Up to 64 KB.** A bigger file, or one that isn't valid JSON, shows an error on its card.
 - **Include the week** as `weekStart` (or `week.start`), as `YYYY-MM-DD` for its Monday. When the file is from another week, the card says so instead of passing it off as this week's.
 - **Write only what was done, never when you wrote it.** Then uploading the same week twice gives identical bytes, and the Hub keeps a single version (section 4: identical content creates no new revision).
