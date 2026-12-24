@@ -12,8 +12,7 @@ as the work it describes.
   - [x] Squash to `main`; `release.yml` tags `v2.0.0`
   - [x] Apps on 2.0.0: GAPT, Mant, Samt (from 1.2.0), Books Center, Soma, Bong (from 1.1.0), each green on its `dev/sdk-2`
 - **Next step:** none. New work starts a new plan here.
-- **Blocked on the user:**
-  - Deleting the branches `dev/v1`, `dev/sealed-token` and `dev/2.0` (`git push origin --delete <branch>`): this session can't delete branches.
+- **Blocked on the user:** nothing.
 
 ## Milestones
 
@@ -38,6 +37,7 @@ as the work it describes.
 
 Newest first: date · what changed · commit · CI.
 
+- 2026-12-24 · `delete-branches.yml` added and run: only `main` (and `ci-logs`) left · — · run green
 - 2026-12-24 · Every app on 2.0.0 (GAPT, Mant, Samt, Books Center, Soma, Bong) · — · green in each app
 - 2026-12-24 · 2.0.0: `TokenSealing.read` and `StoredToken` removed; README pins `v2.0.0` · `3388b2d` · green
 - 2026-12-23 · The shared record store (cleanup round, item 9) is dropped: each app keeps its own store, on purpose · — · docs only
