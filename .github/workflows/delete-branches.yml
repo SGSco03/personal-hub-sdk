@@ -1,0 +1,41 @@
+name: delete branches
+
+# Deletes every branch of the repository except main, ci-logs and the ones listed in "keep".
+# Run by hand after squashing work branches into main (GIT_AND_CI.md §1):
+# Actions → delete branches → Run workflow, or `gh workflow run delete-branches.yml`.
+on:
+  workflow_dispatch:
+    inputs:
+      keep:
+        description: "Branches to keep besides main and ci-logs, separated by spaces"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          KEEP: ${{ inputs.keep }}
+        run: |
+          keep=" main ci-logs $KEEP "
+          n=0
+          echo "### Deleted branches" >> "$GITHUB_STEP_SUMMARY"
+          while read -r b; do
+            [ -z "$b" ] && continue
+            case "$keep" in *" $b "*) continue ;; esac
+            if gh api -X DELETE "repos/$REPO/git/refs/heads/$b" >/dev/null; then
+              n=$((n+1)); echo "- $b" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::warning title=Not deleted::$b"
+            fi
+          done < <(gh api --paginate "repos/$REPO/branches?per_page=100" --jq '.[].name')
+          echo "Deleted $n branches." | tee -a "$GITHUB_STEP_SUMMARY"

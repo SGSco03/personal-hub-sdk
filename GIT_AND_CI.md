@@ -32,7 +32,9 @@ below keep the general rules, but in practice a "release" is a `vX.Y.Z` tag.
 - **Push the work branch often**: after every finished task and before anything long or risky.
   A session can end at any moment and its working copy with it; only what's pushed survives.
   `docs/PROGRESS.md` goes in the same commits (`CLAUDE.md`, progress log).
-- After merging, **delete the work branch** (`git push origin --delete dev/<topic>`).
+- After merging, **delete the work branch** with `delete-branches.yml`: *Actions → delete branches → Run
+  workflow* (or `gh workflow run delete-branches.yml`). It deletes every branch except `main`, `ci-logs` and
+  the ones listed in *keep*, so list any `dev/<topic>` still in progress there.
 - `main`'s history is never rewritten (`push --force`), except to remove a secret (section 5).
 
 ## 2. Commits
@@ -235,4 +237,4 @@ fail, and so do the builds that depend on them. Rules:
 **When starting a project**
 - [ ] `.gitignore` from section 4.
 - [ ] Workflow with least-privilege permissions, actions pinned by hash, cache instead of artifacts, and a cleanup job.
-- [ ] `purge-artifacts.yml`.
+- [ ] `purge-artifacts.yml` and `delete-branches.yml`.
