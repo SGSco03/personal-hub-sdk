@@ -1,0 +1,56 @@
+
+added 54 packages, and audited 55 packages in 2s
+
+15 packages are looking for funding
+  run `npm fund` for details
+
+3 vulnerabilities (1 moderate, 2 critical)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+> @personal-hub/client@2.0.0 typecheck
+> tsc --noEmit
+
+
+> @personal-hub/client@2.0.0 test
+> vitest run
+
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90m/home/runner/work/personal-hub-sdk/personal-hub-sdk/ts[39m
+
+ [32m✓[39m tests/events.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/conformance.test.ts [2m([22m[2m58 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m62 passed[39m[22m[90m (62)[39m
+[2m   Start at [22m 02:10:25
+[2m   Duration [22m 426ms[2m (transform 151ms, setup 0ms, collect 271ms, tests 68ms, environment 0ms, prepare 128ms)[22m
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :hub-client:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :hub-client:writeVersion
+> Task :hub-client:processResources NO-SOURCE
+> Task :hub-client:processTestResources NO-SOURCE
+
+> Task :hub-client:compileKotlin
+e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
+
+> Task :hub-client:compileJava NO-SOURCE
+> Task :hub-client:classes UP-TO-DATE
+> Task :hub-client:jar
+> Task :hub-client:compileTestKotlin
+> Task :hub-client:compileTestJava NO-SOURCE
+> Task :hub-client:testClasses UP-TO-DATE
+
+> Task :hub-client:test
+Kotlin tests: 75 run, 75 passed, 0 failed, 0 skipped
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/test-1798078229835.json
+
+BUILD SUCCESSFUL in 23s
+5 actionable tasks: 5 executed
+ts=0 kotlin=0
